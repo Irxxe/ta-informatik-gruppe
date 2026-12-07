@@ -587,24 +587,38 @@ function allTasks() {
   return list;
 }
 const taskFor = (t, n) => { const w = S(t.who) || ""; return w === n || w === "Alle"; };
-function personStats(n) { const ts = allTasks().filter(t => taskFor(t, n)); const d = ts.filter(t => S(t.done)).length; return { total: ts.length, done: d, open: ts.length - d, openList: ts.filter(t => !S(t.done)) }; }
+function personStats(n) { const ts = allTasks().filter(t => taskFor(t, n)); const dn = t => S(t.who) === "Alle" ? !!S(pKey(t, n)) : !!S(t.done); const d = ts.filter(dn).length; return { total: ts.length, done: d, open: ts.length - d, openList: ts.filter(t => !dn(t)) }; }
 const shortDate = ts => new Date(ts).toLocaleDateString("de-CH", { day: "numeric", month: "short" });
+const pKey = (t, n) => `${t.done}.p.${n}`;
+const allDoneBy = t => MEMBERS.filter(n => S(pKey(t, n)));
 function taskRow(t, extraClass = "") {
   const cb = el("input", { type: "checkbox" }); cb.dataset.key = t.done; cb.checked = !!S(t.done);
-  const doneLine = el("span");
+  const doneLine = el("span"), pbox = el("div", { class: "pchecks" });
+  const pcbs = MEMBERS.map(n => { const c = el("input", { type: "checkbox" }); c.dataset.key = pKey(t, n);
+    c.addEventListener("change", () => { setVal(pKey(t, n), c.checked);
+      const all = MEMBERS.every(m => m === n ? c.checked : S(pKey(t, m)));
+      if (all !== !!S(t.done)) { setVal(t.done, all); setVal(t.by, all ? { who: "alle", at: Date.now() } : null); }
+      row.paint(); afterChange(); });
+    pbox.append(el("label", { class: "pcheck" }, c, n)); return [n, c]; });
   const sel = el("select", { class: "assign", title: "Wer macht das?" }, el("option", { value: "" }, "Wer?"), el("option", { value: "Alle" }, "Alle"), ...MEMBERS.map(n => el("option", { value: n }, n)));
   sel.dataset.key = t.who;
-  const row = el("label", { class: "todo " + extraClass }, cb, el("div", { class: "t" }, el("span", {}, t.text), t.hint ? el("small", {}, t.hint) : null, doneLine), sel);
+  const txt = el("span", {}, t.text);
+  const row = el("div", { class: "todo " + extraClass }, cb, el("div", { class: "t" }, txt, t.hint ? el("small", {}, t.hint) : null, doneLine, pbox), sel);
+  txt.addEventListener("click", () => { if (S(t.who) !== "Alle") cb.click(); }); txt.style.cursor = "pointer";
   row.dataset.task = "1";
   row.paint = () => {
-    const w = S(t.who) || "", by = S(t.by), done = !!S(t.done);
+    const w = S(t.who) || "", by = S(t.by), done = !!S(t.done), alle = w === "Alle";
     if (document.activeElement !== cb) cb.checked = done;
     if (document.activeElement !== sel) sel.value = w;
+    cb.style.visibility = alle ? "hidden" : "";
+    pbox.style.display = alle ? "" : "none";
+    pcbs.forEach(([n, c]) => { if (document.activeElement !== c) c.checked = !!S(pKey(t, n)); });
     sel.className = "assign" + (w ? "" : " none");
     sel.style.borderColor = MCOLOR[w] || ""; sel.style.color = MCOLOR[w] || "";
     row.classList.toggle("checked", done);
     doneLine.innerHTML = "";
-    if (done) doneLine.append(el("span", { class: "doneby" }, "✓ " + [by && by.who ? by.who : "erledigt", by && by.at ? shortDate(by.at) : ""].filter(Boolean).join(", ")));
+    if (alle && !done) doneLine.append(el("span", { class: "doneby", style: "background:var(--beige-2);color:var(--muted)" }, `${allDoneBy(t).length}/${MEMBERS.length} erledigt`));
+    else if (done) doneLine.append(el("span", { class: "doneby" }, "✓ " + [by && by.who ? by.who : "erledigt", by && by.at ? shortDate(by.at) : ""].filter(Boolean).join(", ")));
     row.classList.toggle("hidden-f", !!TASK_FILTER && !(TASK_FILTER === "_open" ? !done : taskFor(t, TASK_FILTER)));
   };
   cb.addEventListener("change", () => {
@@ -613,8 +627,10 @@ function taskRow(t, extraClass = "") {
     setVal(t.by, cb.checked ? { who: ME || (MEMBERS.includes(w) ? w : ""), at: Date.now() } : null);
     row.paint(); afterChange();
   });
-  sel.addEventListener("click", e => e.stopPropagation());
-  sel.addEventListener("change", () => { setVal(t.who, sel.value); row.paint(); afterChange(); });
+  sel.addEventListener("change", () => {
+    setVal(t.who, sel.value);
+    if (sel.value === "Alle") { const all = MEMBERS.every(n => S(pKey(t, n))); if (all !== !!S(t.done)) { setVal(t.done, all); setVal(t.by, all ? { who: "alle", at: Date.now() } : null); } }
+    row.paint(); afterChange(); });
   row.paint();
   return row;
 }
