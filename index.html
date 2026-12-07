@@ -1113,11 +1113,10 @@ function viewChapter(m, id) {
   const bl = chapterBlocks(c.id);
   const match = n => n.topic === c.id || (bl.length && bl.includes(n.block));
   const nn = notes().filter(match).length;
-  const right = el("div", {},
-    fold(`Unterrichtsnotizen${bl.length ? " (" + bl.join(", ") + ")" : ""}`, nn,
-      el("p", { class: "src", style: "margin:0 0 8px" }, "Notizen zu diesem Thema und alle Notizen aus " + (bl.length ? bl.join(" und ") : "diesem Thema") + "."),
-      notesList(() => match, true), el("div", { class: "eyebrow", style: "margin:14px 0 6px" }, "Neue Notiz"), noteForm(c.id)),
-    fold("Freie Notizen & Links", S(`${c.id}.notes`) ? "✎" : null, field(el("textarea", { placeholder: "Links zu Folien, Ideen, Absprachen …", style: "min-height:140px" }), `${c.id}.notes`, 900)));
+  const right = el("div", { class: "card" },
+    el("div", { class: "card-head" }, el("h3", {}, `Unterrichtsnotizen (${nn})`), el("a", { href: "#notizen", class: "card-link" }, "Notiz erfassen →")),
+    el("p", { style: "margin:0 0 6px;font-size:12px;color:var(--muted)" }, "Notizen zu diesem Thema" + (bl.length ? " und aus " + bl.join(" und ") : "") + ". Erfasst werden sie auf der Seite «Unterrichtsnotizen»."),
+    notesList(() => match, true));
   m.append(el("div", { class: "grid2" }, topicQuestionsCard(c.id), right));
   const prev = CHAPTERS[i - 1], next = CHAPTERS[i + 1];
   m.append(el("div", { class: "pager" },
