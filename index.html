@@ -314,6 +314,10 @@
   .autorow { text-decoration: none; color: inherit; } .autock { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--beige-3); display: grid; place-content: center; flex: none; font-size: 12px; background: #fff; }
   .autorow.checked .autock { background: var(--black); color: var(--beige); border-color: var(--black); }
   @media (max-width: 760px) { .abg-top { grid-template-columns: 1fr; } .abg-steps { display: none; } .chrow .tt { width: auto; flex: 1; } .chrow .wue-prog { display: none; } .pmx th div { display: none; } }
+  .tq-card { margin-bottom: 16px; }
+  .tq-item { display: flex; gap: 8px; align-items: flex-start; } .tq-item > .qtag { margin-top: 12px; flex: none; } .tq-item > .qitem { flex: 1; }
+  .tq-done summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .qtag.topic { text-decoration: none; margin-left: 6px; background: var(--beige); color: var(--black); }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -1031,6 +1035,7 @@ function viewChapter(m, id) {
       el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Fertig bis"), field(el("input", { type: "date" }), `${c.id}.due`))),
     el("label", { class: "f" }, "Notizen, Ideen, Links"),
     field(el("textarea", { placeholder: "Was ist schon gemacht? Offene Fragen? Link zur Folie …", style: "min-height:220px" }), `${c.id}.notes`, 900)));
+  m.append(topicQuestionsCard(c.id));
   m.append(notesCard(c.id));
   const prev = CHAPTERS[i - 1], next = CHAPTERS[i + 1];
   m.append(el("div", { class: "pager" },
@@ -1420,11 +1425,12 @@ function questionEdit(q) {
   const who = el("select", {}, el("option", { value: "" }, "Von wem?"), ...MEMBERS.map(m => el("option", { value: m }, m))); who.value = q.who || "";
   const txt = el("textarea", { class: "qinput" }); txt.value = q.text;
   const ans = el("input", { type: "text", placeholder: "Antwort (optional) …" }); ans.value = q.answer || "";
+  const topSel = el("select", {}, ...TOPICS.map(([id, n]) => el("option", { value: id }, id === "allg" ? "Kein Thema" : n))); topSel.value = q.topic || "allg";
   const save = () => { const text = txt.value.trim(); if (!text) { txt.focus(); return; }
-    setVal(q.key, { ...STATE[q.key], type: typeSel.value, who: who.value, text, answer: ans.value.trim(), edited: Date.now() });
+    setVal(q.key, { ...STATE[q.key], type: typeSel.value, who: who.value, topic: topSel.value, text, answer: ans.value.trim(), edited: Date.now() });
     EDIT_Q.delete(q.key); rerenderQ(); };
   return el("div", { class: "qitem editing" }, txt,
-    el("div", { class: "qactions" }, typeSel, who), el("div", { class: "qactions" }, ans),
+    el("div", { class: "qactions" }, typeSel, who, topSel), el("div", { class: "qactions" }, ans),
     el("div", { class: "qactions" },
       el("button", { type: "button", class: "btn primary", onclick: save }, "Speichern"),
       el("button", { type: "button", class: "btn", onclick: () => { EDIT_Q.delete(q.key); rerenderQ(); } }, "Abbrechen")));
@@ -1436,7 +1442,8 @@ function questionItem(q) {
   const date = q.ts ? new Date(q.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short" }) : "";
   const item = el("div", { class: "qitem" + (q.done ? " done" : "") },
     el("div", { class: "qtext" }, q.text),
-    el("div", { class: "qmeta" }, [q.who, date, q.edited ? "bearbeitet" : ""].filter(Boolean).join(" · ")));
+    el("div", { class: "qmeta" }, [q.who, date, q.edited ? "bearbeitet" : ""].filter(Boolean).join(" · "),
+      q.topic && q.topic !== "allg" && route().view !== "chapter" ? el("a", { class: "qtag topic", href: "#k/" + q.topic }, "↗ " + topicName(q.topic)) : null));
   if (q.done) {
     if (q.answer) item.append(el("div", { class: "qanswer" }, el("b", {}, "Antwort: "), q.answer));
     item.append(el("div", { class: "qactions" },
@@ -1450,7 +1457,29 @@ function questionItem(q) {
   }
   return item;
 }
+const TQ_DRAFT = {};
+function topicQuestionsCard(topic) {
+  const all = questions().filter(q => q.topic === topic), open = all.filter(q => !q.done), done = all.filter(q => q.done);
+  const d = TQ_DRAFT[topic] ||= { type: "allg", who: ME || "", text: "" };
+  const typeSel = el("select", {}, el("option", { value: "allg" }, "Für die Gruppe"), el("option", { value: "dozent" }, "An den Dozenten")); typeSel.value = d.type; typeSel.addEventListener("change", () => d.type = typeSel.value);
+  const who = el("select", {}, el("option", { value: "" }, "Von wem?"), ...MEMBERS.map(n => el("option", { value: n }, n))); who.value = d.who; who.addEventListener("change", () => d.who = who.value);
+  const txt = el("textarea", { class: "qinput", placeholder: "Frage notieren, die beim Arbeiten an diesem Thema aufkommt …" }); txt.value = d.text; txt.addEventListener("input", () => d.text = txt.value);
+  const add = () => { const text = txt.value.trim(); if (!text) { txt.focus(); return; }
+    setVal("q." + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { type: typeSel.value, topic, text, who: who.value || "", ts: Date.now(), done: false, answer: "" });
+    TQ_DRAFT[topic] = { type: typeSel.value, who: who.value, text: "" }; rerenderQ(); };
+  txt.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) add(); });
+  const list = el("div", {});
+  open.forEach(q => list.append(el("div", { class: "tq-item" }, el("span", { class: "qtag " + q.type }, q.type === "dozent" ? "Dozent" : "Gruppe"), questionItem(q))));
+  if (!open.length) list.append(el("div", { class: "empty", style: "font-size:13px;padding:4px 0 8px" }, "Keine offenen Fragen zu diesem Thema."));
+  const card = el("div", { class: "card tq-card" },
+    el("div", { class: "card-head" }, el("h3", {}, `Fragen zu diesem Thema (${open.length})`), el("a", { href: "#fragen", class: "card-link" }, "Alle offenen Fragen →")),
+    list,
+    el("div", { class: "qadd" }, txt, el("div", { class: "qaddrow" }, typeSel, who, el("button", { type: "button", class: "btn primary", onclick: add }, "+ Frage"))));
+  if (done.length) card.append(el("details", { class: "tq-done" }, el("summary", {}, `Geklärt (${done.length})`), ...done.map(q => questionItem(q))));
+  return card;
+}
 function rerenderQ() {
+  if (route().view === "chapter") { const box = document.querySelector(".tq-card"); if (box) box.replaceWith(topicQuestionsCard(route().id)); renderNav(); return; }
   if (route().view === "dashboard") { const y = scrollY; render(); scrollTo(0, y); return; }
   const box = document.querySelector("#fragen .qwrap"); if (box) box.replaceWith(questionsBlock());
   renderNav();
