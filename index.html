@@ -125,6 +125,7 @@
   .theorie ul { margin: 0; padding-left: 20px; } .theorie li { margin: 5px 0; }
   .krit { display: block; margin-bottom: 18px; text-decoration: none; color: inherit; border-left: 4px solid var(--gold); }
   .krit .eyebrow { display: block; margin-bottom: 6px; } .krit b { display: block; font-size: 14px; } .krit small { display: block; color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+  .tipp { background: var(--black); color: var(--beige); border-radius: 10px; padding: 12px 16px; margin: 4px 0 12px; } .tipp .eyebrow { display: block; margin-bottom: 4px; } .tipp ul { margin: 0; padding-left: 18px; } .tipp li { margin: 3px 0; font-size: 14px; }
   .rate { margin-bottom: 14px; } .rate-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; } .rate .src { color: var(--muted); font-size: 13px; }
   .arbeit { margin-bottom: 18px; } .arbeit .src { color: var(--muted); font-size: 12px; }
   .theorie .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
@@ -588,6 +589,18 @@ const RASTER = [
     l: ["Die kritische Würdigung zeigt nur begrenztes Verständnis und wenig Reflexion. Es fehlen tiefere Einsichten und eine angemessene Analyse der Thematik.", "Die kritische Würdigung weist einige Ansätze zur Reflexion auf, zeigt jedoch Raum für Verbesserungen. Es werden einige wichtige Punkte angesprochen, aber es fehlt noch an einer umfassenden Analyse.", "Die kritische Würdigung zeigt eine solide Reflexion und ein tiefes Verständnis der Thematik. Es werden mehrere relevante Aspekte beleuchtet und kritisch hinterfragt.", "Die kritische Würdigung ist ausgezeichnet und zeigt eine exzellente Reflexion. Sie geht weit über das erwartete Mass hinaus und bietet eine umfassende und tiefgehende Analyse der Thematik."] },
 ];
 const CH_KRIT = { c01: [4], c02: [4], c03a: [5], c03b: [5], c03c: [5], c04a: [7], c04b: [7], c05: [7], c06: [6], c07: [3] };
+// Tipps für 3 Punkte pro Kriterium (aus 3-Punkte-Text, Unterrichtsmodellen und Fallstudie abgeleitet)
+const TIPPS = {
+  1: ["Jede Folie mit Behauptung hat eine Quelle (Fallstudie, SIB-Folien Block 1–6, Peter 2023, ITIL 4, ISO/IEC 27001, DSG)", "Zahlen nur aus der Fallstudie oder belegt verwenden (30 MA, 10'000 Einheiten, 7 Mio. CHF)", "Übernommene Grafiken mit Quelle beschriften", "Fachbegriffe korrekt verwenden (z. B. Housing vs. Hosting, SLA vs. OLA)"],
+  2: ["Inhaltsverzeichnis aus dem Unterricht genau einhalten", "Pro Kapitel eine Kernaussage-Folie: was empfehlen wir Scooty und warum", "Gewichtung nach Raster: Strategie, Katalog/Applikation, Infrastruktur, Datenschutz ausführlich, Rest knapp", "Tabellen und Grafiken statt Textwüsten"],
+  3: ["Jede Empfehlung konkret: was, wer, bis wann, was kostet es, welcher Nutzen", "Roadmap für die ERP-Einführung nach Projektphasen", "Nutzen an den GL-Zielen messen: Lieferbereitschaft, Führungszahlen, weniger Medienbrüche", "ROI oder Nutzwertanalyse für die wichtigste Entscheidung"],
+  4: ["Ableitung sichtbar machen: Unternehmensziel → ICT-Ziel → Massnahme", "Alle 6 Elemente mit Entscheid und Begründung, IT-Security als Querschnitt", "Mittel der digitalen Transformation (ERP/CRM, mobile Geräte, Kanban, Beleg-Scanning) je mit Bezug zur Strategie", "Klare Vision (Zielbild Scooty in 3–5 Jahren) und KPIs/BSC"],
+  5: ["Alle 8 Services mit allen Pflichtspalten inkl. Mengengerüst aus Scooty-Zahlen und SLA-Werten", "Der ausformulierte digitale Service mit Inhalt, Elementen, Support-Struktur und Verantwortung", "ERP-Suite mit Zweck, Funktionen, Prozessen und konkretem Anwendungsfall (z. B. Galaxus-Auftrag)", "Begründen, warum gerade diese Applikation strategisch ist"],
+  6: ["Für Infrastruktur, Netzwerk und Datenhaltung je Funktionalität, Erreichbarkeit und Sicherheit begründen", "Sourcing-Modell (Housing/Hosting/Cloud, SaaS/IaaS) mit Vor- und Nachteilen für Scooty wählen", "Netzwerkschema Ist und Soll zeigen", "Lösung so beschreiben, dass sie ohne zusätzliche Annahmen umsetzbar ist (Backup, mobiler Zugriff, Produktion)"],
+  7: ["Alle Bausteine zeigen: Risikoanalyse, Ziele, Vorgehen, Massnahmen, Prozesse, Rollen", "Risikomatrix vor und nach Massnahmen mit R = (EW+1)×(AW+1)−1", "Massnahmen gegen die Risiken abwägen: Wirkung vs. Kosten, Restrisiko benennen", "DSG und CIA-Schutzziele konkret auf Scooty-Daten anwenden (Kunden, Lohn, Galaxus)"],
+  8: ["Roter Faden für den VR: Ausgangslage → Strategie → Lösung → Risiken → Empfehlung", "Max. 1 Kernaussage pro Folie, gut lesbare Schriftgrösse", "Übergänge zwischen Sprecherinnen und Sprechern üben, 15 Minuten einhalten", "Fragerunde vorbereiten: 5 wahrscheinliche Fragen mit Antworten"],
+  9: ["Jede Erkenntnis an ein Modell knüpfen und kritisch hinterfragen (Grenzen des Modells für ein KMU)", "Mehrere Kapitel beleuchten, nicht nur die Gruppenarbeit", "Ausblick mit weiterführenden Gedanken", "Betriebswirtschaftlichen Mehrwert für Scooty konkret benennen"],
+};
 const MEMBERS = ["Seraina", "Irene", "Adna", "Lejla", "Nino"];
 const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
@@ -959,6 +972,7 @@ function viewRating(m) {
     const f = field(sel, `bew.k${r.k}`); f.addEventListener("change", () => setTimeout(upd, 0));
     m.append(el("div", { class: "card rate" },
       el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q)), f),
+      TIPPS[r.k] ? el("div", { class: "tipp" }, el("span", { class: "eyebrow" }, "Tipp für 3 Punkte"), el("ul", {}, ...TIPPS[r.k].map(x => el("li", {}, x)))) : null,
       el("table", { class: "tbl" }, ...[3, 2, 1, 0].map(p => el("tr", {}, el("td", { style: "width:70px" }, `${p} P.`), el("td", {}, r.l[p]))))));
   });
   m.append(el("div", { class: "card", html: `<h3>Ausserdem fliesst ein</h3><ul><li>Struktur, Stringenz und Begründung, Verknüpfung von Theorie und Praxis</li><li>Sprache und formale Sorgfalt (SIB-Leitfaden, v. a. Schriftgrösse)</li><li>Aktive Beteiligung aller Gruppenmitglieder</li><li>Präsentation: 15 Minuten einhalten, sicherer Technikeinsatz, adressatengerecht (VR)</li></ul><h3 style="margin-top:16px">Berechnung Leistungspunktzahl</h3><p>Max. Leistungspunktzahl ÷ max. Prüfungspunktzahl (27) × erreichte Prüfungspunktzahl = erreichte Leistungspunktzahl</p>` }));
