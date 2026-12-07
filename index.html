@@ -224,6 +224,22 @@
   .note-text { font-size: 14px; white-space: pre-wrap; margin-top: 3px; }
   .editing { outline: 2px solid var(--black); outline-offset: 2px; }
   .editing textarea { width: 100%; margin: 6px 0; }
+  .melbl { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted-dark); }
+  .melbl select { flex: 1; background: #2a2723; color: #efe6d6; border: 1px solid #3a3631; border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 12px; }
+  .assign { max-width: 140px; padding: 5px 8px; font-size: 12.5px; border-radius: 99px; border: 1.5px solid var(--beige-3); background: #fff; font-weight: 600; }
+  .assign.none { font-weight: 400; color: var(--muted); border-style: dashed; }
+  .doneby { display: inline-block; margin-top: 4px; font-size: 12px; color: #3f5d3e; background: var(--ok-soft); border-radius: 99px; padding: 1px 8px; }
+  .todo.hidden-f { display: none; }
+  .tfilter { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .tfilter select { padding: 5px 9px; font-size: 13px; }
+  .ptasks + div a, .card ul.list a { color: inherit; }
+  .ptasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .ptask { border: 1px solid var(--beige-2); border-radius: 10px; padding: 10px 12px; background: #fff; cursor: pointer; }
+  .ptask.on { outline: 2px solid var(--black); }
+  .ptask b { display: flex; align-items: center; gap: 7px; }
+  .ptask .av { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 11px; display: grid; place-content: center; }
+  .ptask small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .ptask .pbar { height: 4px; background: var(--beige-2); border-radius: 99px; margin-top: 7px; overflow: hidden; } .ptask .pbar i { display: block; height: 100%; background: var(--ok); }
   .note-actions { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
   .filebtn { font: inherit; font-size: 12px; background: var(--beige-2); border: 0; border-radius: 7px; padding: 4px 9px; cursor: pointer; color: var(--ink); }
   .filebtn:hover { background: var(--beige-3); }
@@ -303,6 +319,7 @@
     <div id="pptSide"></div>
     <div class="nav" id="nav"></div>
     <div class="side-foot">
+      <div id="meBox"></div>
       <div id="savestate">Verbunden</div>
       <div>Abgabe: 11.5.2027</div>
     </div>
@@ -557,6 +574,75 @@ TODO_GROUPS.forEach(g => g.items.forEach(t => t.per = !!g.perPerson));
 const ALL_TODOS = TODO_GROUPS.flatMap(g => g.items);
 const isDone = t => t.per ? MEMBERS.every(n => S(`${t.id}.${n}`)) : !!S(`${t.id}.done`);
 
+// ---- Aufgaben: wer macht was, wer hat es erledigt ----
+const MCOLOR = { Seraina: "#8a5a83", Irene: "#b08d57", Adna: "#4f7a8c", Lejla: "#a0563f", Nino: "#5b7f5a" };
+let ME = localStorage.getItem("ta_me") || "";
+let TASK_FILTER = "";
+function allTasks() {
+  const list = [];
+  TODO_GROUPS.forEach(g => { if (g.perPerson) return; g.items.forEach(t => list.push({ done: `${t.id}.done`, who: `${t.id}.who`, by: `${t.id}.by`, text: t.text, hint: t.hint, where: g.title.split(" · ")[0], href: "#todos" })); });
+  CHAPTERS.forEach(c => (ARBEIT[c.id]?.items || []).forEach(([k, text, hint]) => { const b = `${c.id}.chk.${k}`; list.push({ done: b, who: b + ".who", by: b + ".by", text, hint, where: `${c.num} ${c.title}`, href: "#k/" + c.id }); }));
+  ARBEIT_WUERDIGUNG.items.forEach(([k, text, hint]) => { const b = `wuerdigung.chk.${k}`; list.push({ done: b, who: b + ".who", by: b + ".by", text, hint, where: "Kritische Würdigung", href: "#wuerdigungen" }); });
+  return list;
+}
+const taskFor = (t, n) => { const w = S(t.who) || ""; return w === n || w === "Alle"; };
+function personStats(n) { const ts = allTasks().filter(t => taskFor(t, n)); const d = ts.filter(t => S(t.done)).length; return { total: ts.length, done: d, open: ts.length - d, openList: ts.filter(t => !S(t.done)) }; }
+const shortDate = ts => new Date(ts).toLocaleDateString("de-CH", { day: "numeric", month: "short" });
+function taskRow(t, extraClass = "") {
+  const cb = el("input", { type: "checkbox" }); cb.dataset.key = t.done; cb.checked = !!S(t.done);
+  const doneLine = el("span");
+  const sel = el("select", { class: "assign", title: "Wer macht das?" }, el("option", { value: "" }, "Wer?"), el("option", { value: "Alle" }, "Alle"), ...MEMBERS.map(n => el("option", { value: n }, n)));
+  sel.dataset.key = t.who;
+  const row = el("label", { class: "todo " + extraClass }, cb, el("div", { class: "t" }, el("span", {}, t.text), t.hint ? el("small", {}, t.hint) : null, doneLine), sel);
+  row.dataset.task = "1";
+  row.paint = () => {
+    const w = S(t.who) || "", by = S(t.by), done = !!S(t.done);
+    if (document.activeElement !== cb) cb.checked = done;
+    if (document.activeElement !== sel) sel.value = w;
+    sel.className = "assign" + (w ? "" : " none");
+    sel.style.borderColor = MCOLOR[w] || ""; sel.style.color = MCOLOR[w] || "";
+    row.classList.toggle("checked", done);
+    doneLine.innerHTML = "";
+    if (done) doneLine.append(el("span", { class: "doneby" }, "✓ " + [by && by.who ? by.who : "erledigt", by && by.at ? shortDate(by.at) : ""].filter(Boolean).join(", ")));
+    row.classList.toggle("hidden-f", !!TASK_FILTER && !(TASK_FILTER === "_open" ? !done : taskFor(t, TASK_FILTER)));
+  };
+  cb.addEventListener("change", () => {
+    const w = S(t.who) || "";
+    setVal(t.done, cb.checked);
+    setVal(t.by, cb.checked ? { who: ME || (MEMBERS.includes(w) ? w : ""), at: Date.now() } : null);
+    row.paint(); afterChange();
+  });
+  sel.addEventListener("click", e => e.stopPropagation());
+  sel.addEventListener("change", () => { setVal(t.who, sel.value); row.paint(); afterChange(); });
+  row.paint();
+  return row;
+}
+const paintTasks = () => document.querySelectorAll("[data-task]").forEach(r => r.paint && r.paint());
+function taskFilterSel() {
+  const f = el("select", {}, el("option", { value: "" }, "Alle Aufgaben"), el("option", { value: "_open" }, "Nur offene"), ...MEMBERS.map(n => el("option", { value: n }, n === ME ? `Meine (${n})` : `Nur ${n}`)));
+  f.value = TASK_FILTER; f.dataset.tfilter = "1";
+  f.addEventListener("change", () => { TASK_FILTER = f.value; document.querySelectorAll("[data-tfilter]").forEach(x => x.value = TASK_FILTER); paintTasks(); if (route().view === "todos") { const y = scrollY; render(); scrollTo(0, y); } });
+  return el("label", { class: "tfilter" }, "Anzeigen:", f);
+}
+function peopleTasksCard() {
+  const grid = el("div", { class: "ptasks" });
+  MEMBERS.forEach(n => { const st = personStats(n);
+    grid.append(el("div", { class: "ptask" + (TASK_FILTER === n ? " on" : ""), onclick: () => { TASK_FILTER = TASK_FILTER === n ? "" : n; const y = scrollY; render(); scrollTo(0, y); } },
+      el("b", {}, el("span", { class: "av", style: `background:${MCOLOR[n]}` }, n.slice(0, 2)), n + (n === ME ? " (ich)" : "")),
+      el("small", {}, st.total ? `${st.open} offen · ${st.done} erledigt` : "noch nichts zugeteilt"),
+      el("div", { class: "pbar" }, el("i", { style: `width:${st.total ? st.done / st.total * 100 : 0}%` })))); });
+  const un = allTasks().filter(t => !S(t.who) && !S(t.done)).length;
+  const card = el("div", { class: "card", style: "margin-bottom:16px" },
+    el("div", { class: "card-head" }, el("h3", {}, "Wer macht was"), taskFilterSel()),
+    el("p", { class: "src", style: "margin:0 0 10px" }, `Gezählt werden die To-dos hier und die Checklisten in allen Kapiteln. Noch niemandem zugeteilt: ${un}. Auf eine Person tippen zeigt nur ihre Aufgaben.`), grid);
+  if (TASK_FILTER && MEMBERS.includes(TASK_FILTER)) {
+    const ol = personStats(TASK_FILTER).openList.filter(t => t.href !== "#todos");
+    if (ol.length) card.append(el("div", { style: "margin-top:12px" }, el("b", { style: "font-size:13px" }, `Offen in den Kapiteln (${TASK_FILTER}):`),
+      el("ul", { class: "list" }, ...ol.map(t => el("li", {}, el("a", { href: t.href }, t.text), el("span", { class: "muted" }, t.where))))));
+  }
+  return card;
+}
+
 // ---- Daten ----
 let PW = localStorage.getItem("ta_pw") || "";
 let STATE = {};
@@ -653,6 +739,10 @@ function pptButton(big) {
     el("span", { class: "ppt-arrow" }, "↗"));
 }
 function renderNav() {
+  const mb = document.getElementById("meBox"); if (mb && !mb.firstChild) {
+    const ms = el("select", {}, el("option", { value: "" }, "– wählen –"), ...MEMBERS.map(n => el("option", { value: n }, n))); ms.value = ME;
+    ms.addEventListener("change", () => { ME = ms.value; localStorage.setItem("ta_me", ME); const y = scrollY; render(); scrollTo(0, y); });
+    mb.append(el("label", { class: "melbl", title: "Wird beim Abhaken als «erledigt von» gespeichert" }, "Ich bin", ms)); }
   const ps = document.getElementById("pptSide"); ps.innerHTML = ""; const pb = pptButton(false); if (pb) ps.append(pb);
   const r = route();
   const nav = document.getElementById("nav");
@@ -769,7 +859,8 @@ function viewDashboard(m) {
     const rsel = MEMBERS.includes(p) ? field(el("select", { class: "role", title: "Rolle in der Fallstudie (optional)" },
       el("option", { value: "" }, "Rolle (optional)"), ...ROLES.map(r => el("option", { value: r }, r))), `role.${p}`) : null;
     people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p),
-      el("span", {}, (cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema") + (MEMBERS.includes(p) ? (S(`p.${p}.submitted`) ? " · Würdigung ✓" : "") : "")), rsel)); });
+      el("span", {}, (cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema") + (MEMBERS.includes(p) ? (S(`p.${p}.submitted`) ? " · Würdigung ✓" : "") : "")),
+      MEMBERS.includes(p) ? (st => el("a", { href: "#todos", style: "font-size:12px;color:var(--muted)", onclick: () => { TASK_FILTER = p; } }, st.total ? `Aufgaben: ${st.open} offen · ${st.done} erledigt` : "Noch keine Aufgaben zugeteilt"))(personStats(p)) : null, rsel)); });
 
   // Würdigungen
   const apr = el("div", { class: "apr-row" });
@@ -785,15 +876,13 @@ function viewDashboard(m) {
 
 function arbeitCard(prefix, data) {
   const bar = el("i"), rows = [];
-  const upd = () => { const d = rows.filter(r => r.cb.checked).length; bar.style.width = `${d / rows.length * 100}%`; rows.forEach(r => r.row.classList.toggle("checked", r.cb.checked)); };
-  const card = el("div", { class: "card arbeit" }, el("h3", {}, "To-do für dieses Kapitel"),
+  const upd = () => { const d = data.items.filter(([k]) => S(`${prefix}.chk.${k}`)).length; bar.style.width = `${d / data.items.length * 100}%`; };
+  const card = el("div", { class: "card arbeit" }, el("div", { class: "card-head" }, el("h3", {}, "To-do für dieses Kapitel"), taskFilterSel()),
     el("div", { class: "src", style: "margin:0 0 8px" }, data.folien), el("div", { class: "bar" }, bar));
-  data.items.forEach(([k, text, hint]) => {
-    const cb = field(el("input", { type: "checkbox" }), `${prefix}.chk.${k}`);
-    cb.addEventListener("change", upd);
-    const row = el("label", { class: "todo" }, cb, el("div", { class: "t" }, el("span", {}, text), hint ? el("small", {}, hint) : null));
-    rows.push({ cb, row }); card.append(row);
-  });
+  data.items.forEach(([k, text, hint]) => { const b = `${prefix}.chk.${k}`;
+    const r = taskRow({ done: b, who: b + ".who", by: b + ".by", text, hint });
+    r.querySelector("input").addEventListener("change", () => setTimeout(upd, 0)); card.append(r); });
+  card.dataset.task = "1"; card.paint = upd;
   setTimeout(upd, 0);
   return card;
 }
@@ -851,6 +940,7 @@ function viewChapter(m, id) {
 function viewTodos(m) {
   m.append(...header("Abgabe", "To-dos", "Abhaken, was erledigt ist. Den Upload macht jede Person selbst, vor dem Präsentationstag."));
   m.append(ablageCard());
+  m.append(peopleTasksCard());
   const cols = el("div", { class: "todo-cols" });
   TODO_GROUPS.forEach((g, gi) => {
     const card = el("div", { class: "card" }, el("h3", {}, g.title), el("div", { class: "bar" }, el("i", { id: "bar" + gi })));
@@ -861,10 +951,9 @@ function viewTodos(m) {
           el("div", { class: "pchecks" }, ...MEMBERS.map(n => el("label", { class: "pcheck" }, field(el("input", { type: "checkbox" }), `${t.id}.${n}`), n)))));
         return;
       }
-      card.append(el("label", { class: "todo", id: "row-" + t.id },
-        field(el("input", { type: "checkbox" }), `${t.id}.done`), tx,
-        memberSelect(`${t.id}.who`, "Wer?", ["Alle"])));
+      const r = taskRow({ done: `${t.id}.done`, who: `${t.id}.who`, by: `${t.id}.by`, text: t.text, hint: t.hint }); r.id = "row-" + t.id; card.append(r);
     });
+    if (!g.perPerson && TASK_FILTER && !card.querySelector(".todo:not(.hidden-f)")) card.append(el("div", { class: "empty", style: "font-size:13px;padding:8px 0" }, TASK_FILTER === "_open" ? "Alles erledigt." : `Hier ist nichts ${TASK_FILTER} zugeteilt.`));
     cols.append(card);
   });
   m.append(cols);
@@ -1228,6 +1317,7 @@ function softRefresh() {
   });
   document.querySelectorAll("[data-chips]").forEach(b => b.paint && b.paint());
   if (!EDIT_NOTE.size) document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint());
+  paintTasks();
   if (r.view === "todos") updateTodoBits();
 }
 
