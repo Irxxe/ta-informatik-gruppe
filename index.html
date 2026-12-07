@@ -123,6 +123,7 @@
   .scooty ul { margin: 0; padding-left: 20px; } .scooty li { margin: 5px 0; }
   .theorie { margin-bottom: 18px; border-left: 4px solid var(--black); background: var(--beige); }
   .theorie ul { margin: 0; padding-left: 20px; } .theorie li { margin: 5px 0; }
+  .arbeit { margin-bottom: 18px; } .arbeit .src { color: var(--muted); font-size: 12px; }
   .theorie .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .company { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 1px; background: var(--beige-3); border: 1px solid var(--beige-3); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
   .company > div { background: var(--paper); padding: 16px 18px; }
@@ -417,6 +418,73 @@ const THEORIE = {
     "Erfolgsmessung mit KPIs / Balanced Scorecard",
     "Kritische Würdigung: jeden Inhalt auf ein Modell beziehen, Ausblick, betriebswirtschaftlicher Mehrwert"] },
 };
+// Arbeits-Checklisten pro Kapitel: Vorlage + Unterricht + Fallstudie (Schlüssel bleiben stabil, Reihenfolge darf ändern)
+const ARBEIT = {
+  c01: { folien: "ca. 3–4 KTA-Folien · 1–2 in der Präsentation", items: [
+    ["a", "Unternehmensvorstellung auf 1 Folie", "Scooty: Startup von 3 Freunden, 30 MA, ca. 10'000 Einheiten/Jahr, knapp 7 Mio. CHF, 90 % CH, Produkt «e-Scooty», B2C + B2B (Galaxus), ISO 9001"],
+    ["b", "Organigramm mit den Bereichen zeigen", "GL, Marketing/Vertrieb, Produktion, Qualität, Administration; heute 1 Informatiker + externer Dienstleister"],
+    ["c", "Ausgangslage / Ist-Analyse: «Wo stehen wir?»", "Block 1 Strategiefragen · Scooty: Insellösungen, Papier, Medienbrüche, Fehler"],
+    ["d", "Unternehmensstrategie: Vision, Ziele, Wettbewerbsvorteil, Prioritäten («Wo wollen wir hin? Wie kommen wir dorthin?»)", "Block 1 Hilfsfragen · Scooty: Wachstum, Zubehör, B2B, Lieferbereitschaft, bessere Führungszahlen"],
+    ["e", "Einordnen: Digitalisierung oder digitale Transformation? Welche der 7 Handlungsfelder betrifft Scooty?", "Block 1, Marc K. Peter (2023)"],
+    ["f", "Überleitung: wie die ICT-Strategie aus diesen Zielen folgt (1 Satz pro Ziel)", "Block 1 «Unternehmensstrategie ist massgebend»"]] },
+  c02: { folien: "ca. 6–8 KTA-Folien · 2–3 in der Präsentation", items: [
+    ["a", "Übersichtsfolie: Unternehmensziele → ICT-Ziele (Ableitung sichtbar machen)", "Block 1 + Block 3 Kaskade Unternehmensstrategie → ICT-Strategie"],
+    ["b", "SWOT oder Ist/Soll mit Gap-Analyse", "Block 3 · Scooty: Ist = Insellösungen, Soll = integriertes ERP inkl. CRM, mobil"],
+    ["c", "Infrastrukturstrategie (je 1 Folie: Ziel, Entscheid, Begründung)", "Block 2/3 · Housing/Hosting/Cloud, Preis-Leistung, Sicherheit"],
+    ["d", "Sourcingstrategie: Make or Buy", "Block 3 · Scooty: 1 Poweruser, externer Dienstleister → was intern, was extern?"],
+    ["e", "Applikationsstrategie: welche Bereiche brauchen welche IT-Leistungen", "Block 3 · Scooty: ERP-Prioritäten FIBU → Auftrag → CRM → PPS → Einkauf → Lohn → CAD → BAB"],
+    ["f", "Innovationsstrategie: welche Trends mit Mehrwert", "Block 3 Gartner Hype Cycle · Scooty: mobiler Zugriff, externes Kanban, Beleg-Scanning, ev. KI"],
+    ["g", "IT-Security-Strategie als Querschnitt über alle Elemente", "Block 3 (quer) + Block 6 CIA"],
+    ["h", "Investmentstrategie zuletzt: Investitionen aus den 5 Elementen ableiten, grobe Kosten/Prioritäten", "Block 3 · Block 5 ROI"],
+    ["i", "Erfolgsmessung: 2–4 KPIs oder Balanced Scorecard", "Block 3 BSC · Scooty-Ziel: bessere Führungszahlen"]] },
+  c03a: { folien: "ca. 3–4 KTA-Folien (Tabelle) · 1 in der Präsentation", items: [
+    ["a", "8 Services auswählen und benennen", "Ideen: Arbeitsplatz/Mobile Devices, E-Mail/Kollaboration, ERP-Finanzen, ERP-Auftrag/CRM, PPS/Lager, Lohn, CAD/Stücklisten, Service Desk"],
+    ["b", "Tabelle mit den Pflichtspalten: Bezeichnung, Service-Typ, Mengengerüst, Ausprägungen, Verantwortlichkeit, Elemente", "Vorlage Folie 22"],
+    ["c", "Mengengerüst mit Fallstudien-Zahlen füllen", "Scooty: 30 MA, ca. 1'500 Buchungen/Monat, ca. 30 Löhne, 10'000 Einheiten/Jahr"],
+    ["d", "Pro Service Servicezeiten, Verfügbarkeit, Reaktionszeit (SLA) angeben", "Block 4 SLA/OLA, Beispiel E-Mail-Konto 99,9 %"],
+    ["e", "Service- und ICT-Organisation: Rollen, Service Desk, Incident/Change, wer ist intern/extern zuständig", "Block 4 ITSM, ITIL 4, Why/What/How"]] },
+  c03b: { folien: "ca. 2 KTA-Folien · 1 in der Präsentation", items: [
+    ["a", "1 digitalen Service wählen und begründen", "Ideen: B2B-Bestellanbindung (Galaxus), digitales Kanban mit Lieferanten, Beleg-Scanning, Kunden-App"],
+    ["b", "Pflichtpunkte: Service-Inhalt, Service-Elemente, Support-Struktur, Verantwortlichkeiten", "Vorlage Folie 23"],
+    ["c", "Ziel, Nutzen, Funktionsweise, Mehrwert beschreiben (am besten mit Ablaufgrafik)", "Block 3 Auftrag, disruptive Services"],
+    ["d", "Datenschutz-Bezug nennen (Login, Personendaten)", "Block 3 App-Technologie → Kapitel 05"]] },
+  c03c: { folien: "ca. 2–3 KTA-Folien · 1 in der Präsentation", items: [
+    ["a", "Strategische Applikation festlegen (ERP-Suite inkl. CRM) und Herleitung zeigen: Strategie → Kernprozesse → Anforderungen", "Block 4"],
+    ["b", "Welche Services aus dem Katalog sie bedient", "Vorlage Folie 24"],
+    ["c", "Applikations-Komponenten / Module", "Scooty: FIBU, Auftrag, CRM, PPS, Einkauf/Lager, Lohn, CAD-Schnittstelle CADETT, BAB"],
+    ["d", "Betrieb (SaaS/Hosting/On-Premise) und Gesamtverantwortung", "Block 2 Betriebsformen, Block 4"],
+    ["e", "Optional: Auswahl mit Nutzwertanalyse (Kriterien gewichtet, 2–3 Anbieter)", "Block 5 Evaluation, Lastenheft/Pflichtenheft"]] },
+  c04a: { folien: "ca. 3 KTA-Folien · 1 in der Präsentation", items: [
+    ["a", "Skala festlegen (z. B. 1–4 oder 1–5) und erklären; gilt auch für Kapitel 05", "Block 5: 3–10 Stufen"],
+    ["b", "5 Risiken auswählen, je mit Gefahren-Zuordnung (Gefahr → Bedrohung → Risiko)", "Block 5 · Scooty: Know-how bei 1 Person, ERP-Einführung, Ransomware, Datenverlust, Ausfall Produktion"],
+    ["c", "Pro Risiko EW und AW einschätzen und R = (EW+1)×(AW+1)−1 berechnen", "Block 5 Formel"],
+    ["d", "Massnahmen pro Risiko: vermeiden, vermindern oder bewältigen", "Block 5 Risikobehandlung"],
+    ["e", "Optional: Business Impact Analyse für den kritischsten Prozess (z. B. Auftragsabwicklung)", "Block 5 BIA"]] },
+  c04b: { folien: "ca. 2 KTA-Folien · 1 in der Präsentation", items: [
+    ["a", "Matrix vor Massnahmen mit den 5 Risiken (rot/gelb/grün)", "Block 5, Vorlage Folie 26"],
+    ["b", "Matrix nach Massnahmen", "Ziel: von Rot mindestens nach Gelb, besser Grün"],
+    ["c", "Begründung pro Risiko: wurde die Auswirkung (A) oder die Wahrscheinlichkeit (B) gesenkt?", "Block 5"]] },
+  c05: { folien: "ca. 3–4 KTA-Folien · 1–2 in der Präsentation", items: [
+    ["a", "Welche Personendaten hat Scooty? (Kunden, Mitarbeitende, Partner)", "Block 6 DSG · Scooty: CRM/B2C, Lohn, Galaxus"],
+    ["b", "5 Datenschutz-Massnahmen, je: Gefahr, Risiko, EW/AW, Massnahme + gewünschter Effekt, Kosten", "Vorlage Folie 27"],
+    ["c", "Mischung aus technischen und organisatorischen Massnahmen", "Block 6: MFA/Passkeys, Verschlüsselung, Berechtigungen, Sensibilisierung, Verträge mit Cloud-Anbieter"],
+    ["d", "Bezug zu CIA-Schutzzielen und DSG-Pflichten (Bearbeitungsverzeichnis, Auskunft, Löschung)", "Block 6"],
+    ["e", "Kosten grob schätzen (CHF/Jahr oder einmalig)", "Vorlage verlangt Kosten/Investition"]] },
+  c06: { folien: "ca. 3 KTA-Folien · 1–2 in der Präsentation", items: [
+    ["a", "Ist-Infrastruktur kurz zeigen", "Scooty: Sterntopologie, 1 Informatiker, externer Dienstleister"],
+    ["b", "Soll-Infrastruktur: Elemente (Clients, mobile Geräte, Netzwerk, Server/Cloud, Backup, Security)", "Block 2 Komponenten"],
+    ["c", "Sourcing-Modell wählen und begründen (On-Premise / Housing / Hosting / Cloud, SaaS/IaaS)", "Block 2 · muss zur Sourcingstrategie in 02 passen"],
+    ["d", "Schematische Darstellung der Infrastruktur (Netzwerkschema)", "Vorlage Folie 28 Pflicht"]] },
+  c07: { folien: "ca. 1–2 KTA-Folien · 1 in der Präsentation", items: [
+    ["a", "3–5 Empfehlungen an den VR, priorisiert", "Bezug zu den GL-Zielen: Abläufe, Führungszahlen, Lieferbereitschaft, Rationalisierung"],
+    ["b", "Grobe Roadmap in Phasen (z. B. ERP-Einführung nach Projektphasen)", "Block 5 Projektphasen, Block 3 Migrationsplanung"],
+    ["c", "Nutzen/ROI in einem Satz pro Empfehlung", "Block 5 ROI"]] },
+};
+const ARBEIT_WUERDIGUNG = { folien: "ca. 1 Folie pro Person · in beiden Dateien alle 5 Würdigungen", items: [
+  ["a", "Eigene Erkenntnisse und Erfahrungen zu den einzelnen Inhalten (nicht nur zur Gruppenarbeit)", "Vorlage Folie 34"],
+  ["b", "Jede Aussage mit einem Modell aus dem Unterricht verknüpfen (z. B. 6 Elemente, ITIL, Risikomatrix, CIA)", "Theorie-Boxen auf den Kapitelseiten"],
+  ["c", "Kurzer Ausblick (weiterführende Gedanken)", "Vorlage Folie 34"],
+  ["d", "Betriebswirtschaftlicher Mehrwert der Arbeit für Scooty", "Vorlage Folie 34"]] };
 const MEMBERS = ["Seraina", "Irene", "Adna", "Lejla", "Nino"];
 const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
@@ -675,12 +743,28 @@ function viewDashboard(m) {
       el("div", { class: "card" }, el("h3", {}, "Wer macht was"), people))));
 }
 
+function arbeitCard(prefix, data) {
+  const bar = el("i"), rows = [];
+  const upd = () => { const d = rows.filter(r => r.cb.checked).length; bar.style.width = `${d / rows.length * 100}%`; rows.forEach(r => r.row.classList.toggle("checked", r.cb.checked)); };
+  const card = el("div", { class: "card arbeit" }, el("h3", {}, "To-do für dieses Kapitel"),
+    el("div", { class: "src", style: "margin:0 0 8px" }, data.folien), el("div", { class: "bar" }, bar));
+  data.items.forEach(([k, text, hint]) => {
+    const cb = field(el("input", { type: "checkbox" }), `${prefix}.chk.${k}`);
+    cb.addEventListener("change", upd);
+    const row = el("label", { class: "todo" }, cb, el("div", { class: "t" }, el("span", {}, text), hint ? el("small", {}, hint) : null));
+    rows.push({ cb, row }); card.append(row);
+  });
+  setTimeout(upd, 0);
+  return card;
+}
+
 function viewChapter(m, id) {
   const i = CHAPTERS.findIndex(c => c.id === id);
   if (i < 0) { location.hash = ""; return; }
   const c = CHAPTERS[i];
   m.append(...header(`Kapitel ${c.num}`, c.title));
   m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req));
+  if (ARBEIT[c.id]) m.append(arbeitCard(c.id, ARBEIT[c.id]));
   if (c.scooty) m.append(el("div", { class: "card scooty" }, el("h3", {}, "Bezug zur Fallstudie Scooty GmbH"),
     el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
   const th = THEORIE[c.id];
@@ -734,6 +818,7 @@ function updateTodoBits() {
 
 function viewAppraisals(m) {
   m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre eigene, persönliche Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
+  m.append(arbeitCard("wuerdigung", ARBEIT_WUERDIGUNG));
   const g = el("div", { class: "apr-grid" });
   MEMBERS.forEach(name => {
     const k = `p.${name}`;
