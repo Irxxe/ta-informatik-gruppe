@@ -192,6 +192,36 @@
   .qtag { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; background: var(--beige-2); color: var(--muted); }
   .qtag.dozent { background: var(--prog-soft); color: #7d6136; }
   @media (max-width: 900px) { .actions-row, .row3m { grid-template-columns: 1fr; } }
+  .todo.per { display: block; }
+  .pchecks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pcheck { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: #fff; border: 1px solid var(--beige-3); border-radius: 99px; padding: 4px 10px 4px 6px; cursor: pointer; }
+  .pcheck input { appearance: none; width: 16px; height: 16px; border: 1.5px solid var(--beige-3); border-radius: 50%; margin: 0; display: grid; place-content: center; cursor: pointer; }
+  .pcheck input:checked { background: var(--ok); border-color: var(--ok); }
+  .pcheck input:checked::after { content: ""; width: 7px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .pcheck:has(input:checked) { background: var(--ok-soft); border-color: #bfd0b5; }
+  .list li.event { background: var(--prog-soft); margin: 0 -10px 6px; padding: 10px; border-radius: 10px; border: 0; }
+  .list li.event a { text-decoration: none; color: var(--ink); }
+  .list li.event small { display: block; color: #7d6136; font-size: 12px; }
+  .ablage { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .ablage b { display: block; } .ablage small { display: block; color: var(--muted); font-size: 13px; }
+  .ablage-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--black); color: var(--gold); display: grid; place-content: center; font-size: 18px; flex: none; }
+  .notes-card { margin-top: 18px; }
+  .nform { background: var(--beige); border-radius: 10px; padding: 12px; margin: 4px 0 10px; display: flex; flex-direction: column; gap: 8px; }
+  .nform-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .nform-row select { flex: 1; min-width: 140px; }
+  .filelbl { flex: 1; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; min-width: 200px; }
+  .fileinp { font-size: 13px; }
+  .nmsg { font-size: 12px; color: var(--muted); min-height: 16px; }
+  .note { padding: 10px 0; border-bottom: 1px solid var(--beige-2); }
+  .note-meta { font-size: 12px; color: var(--muted); }
+  .note-meta b { color: var(--ink); }
+  .note-text { font-size: 14px; white-space: pre-wrap; margin-top: 3px; }
+  .note-actions { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .filebtn { font: inherit; font-size: 12px; background: var(--beige-2); border: 0; border-radius: 7px; padding: 4px 9px; cursor: pointer; color: var(--ink); }
+  .filebtn:hover { background: var(--beige-3); }
+  .notes-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; align-items: start; }
+  .nfilter { display: flex; gap: 6px; } .nfilter select { font-size: 12px; padding: 4px 8px; }
+  @media (max-width: 900px) { .notes-grid { grid-template-columns: 1fr; } }
   /* To-dos */
   .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
@@ -389,7 +419,15 @@ const MEMBERS = ["Seraina", "Irene", "Adna", "Lejla", "Nino"];
 const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
 const STATUS_COLOR = { "Offen": "var(--open)", "In Arbeit": "var(--prog)", "Review": "var(--rev)", "Fertig": "var(--ok)" };
+const EVENTS = [
+  { date: "2027-01-04", title: "Informatik-Lektion", note: "Vorher lesen: Fallstudie, Bewertungsraster, Auftrag", group: "r" },
+];
 const TODO_GROUPS = [
+  { title: "Bis zur Lektion am 4.1.2027 · alle", perPerson: true, items: [
+    { id: "r1", text: "Fallstudie Scooty GmbH gelesen" },
+    { id: "r2", text: "Bewertungsraster gelesen" },
+    { id: "r3", text: "Auftrag gelesen" },
+  ]},
   { title: "Vorbereitung Upload", items: [
     { id: "t1", text: "Eigene kritische Würdigung geschrieben", hint: "Alle" },
     { id: "t2", text: "Würdigungen aller Gruppenmitglieder gesammelt", hint: "Frist in der Gruppe abmachen" },
@@ -406,7 +444,9 @@ const TODO_GROUPS = [
     { id: "u3", text: "Upload geprüft", hint: "Jede Person selbst" },
   ]},
 ];
+TODO_GROUPS.forEach(g => g.items.forEach(t => t.per = !!g.perPerson));
 const ALL_TODOS = TODO_GROUPS.flatMap(g => g.items);
+const isDone = t => t.per ? MEMBERS.every(n => S(`${t.id}.${n}`)) : !!S(`${t.id}.done`);
 
 // ---- Daten ----
 let PW = localStorage.getItem("ta_pw") || "";
@@ -513,14 +553,19 @@ function renderNav() {
   nav.append(el("div", { class: "navlbl" }, "Themen"));
   for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
   nav.append(el("div", { class: "navlbl" }, "Abgabe"));
-  const td = ALL_TODOS.filter(t => S(`${t.id}.done`)).length;
+  const td = ALL_TODOS.filter(isDone).length;
   nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), el("span", { class: "n", style: "width:auto" }, `${td}/${ALL_TODOS.length}`)));
   nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen")));
+  const fu = finalUrl();
+  nav.append(fu ? el("a", { href: fu, target: "_blank", rel: "noopener" }, el("span", { class: "ico" }, "▤"), el("span", { class: "t" }, "Ablage finale PDFs"), el("span", { class: "n", style: "width:auto" }, "↗"))
+               : el("a", { href: "#todos" }, el("span", { class: "ico" }, "▤"), el("span", { class: "t" }, "Ablage finale PDFs")));
   nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
   const oq = questions().filter(q => !q.done).length;
   const qa = el("a", { href: "#fragen", class: location.hash === "#fragen" ? "active" : "" },
     el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), el("span", { class: "n", style: "width:auto" }, String(oq)));
   nav.insertBefore(qa, nav.children[1]);
+  const nn = notes().length;
+  nav.insertBefore(el("a", { href: "#notizen", class: location.hash === "#notizen" ? "active" : "" }, el("span", { class: "ico" }, "✐"), el("span", { class: "t" }, "Unterrichtsnotizen"), el("span", { class: "n", style: "width:auto" }, String(nn))), nav.children[2]);
 }
 
 // ---- Views ----
@@ -543,7 +588,7 @@ function viewDashboard(m) {
   const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
   CHAPTERS.forEach(c => counts[chStatus(c)]++);
   const score = (counts["Fertig"] + counts["Review"] * 0.75 + counts["In Arbeit"] * 0.4) / CHAPTERS.length;
-  const td = ALL_TODOS.filter(t => S(`${t.id}.done`)).length;
+  const td = ALL_TODOS.filter(isDone).length;
   const members = MEMBERS.map(name => ({ name, sub: S(`p.${name}.submitted`) }));
   const subCount = members.filter(m => m.sub).length;
 
@@ -593,7 +638,13 @@ function viewDashboard(m) {
   const upcoming = CHAPTERS.filter(c => S(`${c.id}.due`) && chStatus(c) !== "Fertig")
     .map(c => ({ c, due: S(`${c.id}.due`) })).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6);
   const ul = el("ul", { class: "list" });
-  if (!upcoming.length) ul.append(el("li", { class: "empty" }, "Noch keine «Fertig bis»-Daten gesetzt."));
+  EVENTS.filter(e => daysUntil(e.date) >= 0).forEach(e => { const d = daysUntil(e.date);
+    const items = TODO_GROUPS.find(g => g.perPerson)?.items || [];
+    const readers = MEMBERS.filter(n => items.every(t => S(`${t.id}.${n}`))).length;
+    ul.append(el("li", { class: "event" },
+      el("a", { href: "#todos" }, el("b", {}, `${fmtDate(e.date)} · ${e.title}`), el("small", {}, e.note), el("small", {}, `Erledigt: ${readers} / ${MEMBERS.length} Personen`)),
+      el("span", { class: "muted" }, d === 0 ? "heute" : `in ${d} T.`))); });
+  if (!upcoming.length) ul.append(el("li", { class: "empty" }, "Noch keine «Fertig bis»-Daten bei den Themen."));
   upcoming.forEach(({ c, due }) => { const d = daysUntil(due);
     ul.append(el("li", {}, el("span", {}, `${c.num} ${c.title}`), el("span", { class: "muted" + (d < 0 ? " late" : "") }, d < 0 ? `${-d} T. überfällig` : d === 0 ? "heute" : `in ${d} T.`))); });
   ul.append(el("li", {}, el("b", {}, "Abgabe StudyHub"), el("span", { class: "muted" }, `in ${days} T.`)));
@@ -642,6 +693,7 @@ function viewChapter(m, id) {
       el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Fertig bis"), field(el("input", { type: "date" }), `${c.id}.due`))),
     el("label", { class: "f" }, "Notizen, Ideen, Links"),
     field(el("textarea", { placeholder: "Was ist schon gemacht? Offene Fragen? Link zur Folie …", style: "min-height:220px" }), `${c.id}.notes`, 900)));
+  m.append(notesCard(c.id));
   const prev = CHAPTERS[i - 1], next = CHAPTERS[i + 1];
   m.append(el("div", { class: "pager" },
     prev ? el("a", { class: "btn", href: "#k/" + prev.id }, "← " + prev.title) : el("span"),
@@ -650,11 +702,17 @@ function viewChapter(m, id) {
 
 function viewTodos(m) {
   m.append(...header("Abgabe", "To-dos", "Abhaken, was erledigt ist. Den Upload macht jede Person selbst, vor dem Präsentationstag."));
+  m.append(ablageCard());
   const cols = el("div", { class: "todo-cols" });
   TODO_GROUPS.forEach((g, gi) => {
     const card = el("div", { class: "card" }, el("h3", {}, g.title), el("div", { class: "bar" }, el("i", { id: "bar" + gi })));
     g.items.forEach(t => {
       const tx = el("div", { class: "t" }, el("span", {}, t.text), t.hint ? el("small", {}, t.hint) : null);
+      if (t.per) {
+        card.append(el("div", { class: "todo per", id: "row-" + t.id }, tx,
+          el("div", { class: "pchecks" }, ...MEMBERS.map(n => el("label", { class: "pcheck" }, field(el("input", { type: "checkbox" }), `${t.id}.${n}`), n)))));
+        return;
+      }
       card.append(el("label", { class: "todo", id: "row-" + t.id },
         field(el("input", { type: "checkbox" }), `${t.id}.done`), tx,
         memberSelect(`${t.id}.who`, "Wer?", ["Alle"])));
@@ -666,9 +724,9 @@ function viewTodos(m) {
 }
 function updateTodoBits() {
   TODO_GROUPS.forEach((g, gi) => {
-    const d = g.items.filter(t => S(`${t.id}.done`)).length;
+    const d = g.items.filter(isDone).length;
     const b = document.getElementById("bar" + gi); if (b) b.style.width = `${d / g.items.length * 100}%`;
-    g.items.forEach(t => document.getElementById("row-" + t.id)?.classList.toggle("checked", !!S(`${t.id}.done`)));
+    g.items.forEach(t => document.getElementById("row-" + t.id)?.classList.toggle("checked", isDone(t)));
   });
 }
 
@@ -739,6 +797,116 @@ function questionsCompact() {
   return el("div", { class: "card" },
     el("div", { class: "card-head" }, el("h3", {}, `Offene Fragen (${open.length})`), el("a", { href: "#fragen", class: "card-link" }, "Alle / neue Frage →")),
     ul, open.length > 4 ? el("a", { href: "#fragen", class: "card-link", style: "display:block;margin-top:8px" }, `+ ${open.length - 4} weitere`) : null);
+}
+
+// ---- Ablage finale PDFs (geteilter OneDrive-Ordner, Link nur in der Datenbank) ----
+const finalUrl = () => { const u = S("config.finalUrl"); return typeof u === "string" && /^https:\/\/[a-z0-9-]+\.sharepoint\.com\//i.test(u) ? u : ""; };
+function ablageCard() {
+  const u = finalUrl();
+  return el("div", { class: "card ablage" },
+    el("div", { class: "ablage-ico" }, "▤"),
+    el("div", { style: "flex:1" }, el("b", {}, "Ablage für die finalen PDFs"),
+      el("small", {}, u ? "Geteilter OneDrive-Ordner der Gruppe: KTA und Präsentation als PDF ablegen, damit alle dieselbe Version hochladen." : "Der Ordner-Link fehlt noch. Irene richtet den geteilten OneDrive-Ordner ein.")),
+    u ? el("a", { class: "btn primary", href: u, target: "_blank", rel: "noopener" }, "Ablage öffnen ↗") : null);
+}
+
+// ---- Unterrichtsnotizen ----
+const TOPICS = [["allg", "Allgemein"], ...CHAPTERS.map(c => [c.id, `${c.num} ${c.title}`])];
+const topicName = id => (TOPICS.find(t => t[0] === id) || [, "Allgemein"])[1];
+const notes = () => Object.entries(STATE).filter(([k, v]) => k.startsWith("n.") && v && typeof v === "object" && (v.text || v.file))
+  .map(([k, v]) => ({ key: k, ...v })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+async function downloadFile(f, btn) {
+  const old = btn.textContent; btn.textContent = "Lädt …";
+  try {
+    const r = await rpc("get_file", { pw: PW, fid: f.id });
+    if (!r) throw new Error("fehlt");
+    const bin = atob(r.data), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: r.mime || "application/octet-stream" }));
+    const a = el("a", { href: url, download: r.name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (e) { alert("Datei konnte nicht geladen werden."); }
+  btn.textContent = old;
+}
+const readB64 = file => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = rej; fr.readAsDataURL(file); });
+const NOTE_DRAFT = {};
+function noteForm(fixedTopic) {
+  const key = fixedTopic || "_all";
+  const d = NOTE_DRAFT[key] ||= { who: "", text: "", topic: "allg" };
+  const who = el("select", {}, el("option", { value: "" }, "Von wem?"), ...MEMBERS.map(n => el("option", { value: n }, n)));
+  who.value = d.who; who.addEventListener("change", () => d.who = who.value);
+  const topicSel = fixedTopic ? null : el("select", {}, ...TOPICS.map(([id, n]) => el("option", { value: id }, n)));
+  if (topicSel) { topicSel.value = d.topic; topicSel.addEventListener("change", () => d.topic = topicSel.value); }
+  const txt = el("textarea", { placeholder: "Was wurde im Unterricht gesagt? Wichtige Punkte, Tipps des Dozenten …", style: "min-height:80px" });
+  txt.value = d.text; txt.addEventListener("input", () => d.text = txt.value);
+  const file = el("input", { type: "file", class: "fileinp" });
+  const msg = el("span", { class: "nmsg" });
+  const btn = el("button", { type: "button", class: "btn primary" }, "Notiz speichern");
+  btn.addEventListener("click", async () => {
+    const f = file.files[0]; const text = txt.value.trim();
+    if (!who.value) { msg.textContent = "Bitte Namen wählen."; return; }
+    if (!text && !f) { msg.textContent = "Text oder Datei fehlt."; return; }
+    if (f && f.size > 5 * 1048576) { msg.textContent = "Datei ist grösser als 5 MB."; return; }
+    btn.disabled = true; msg.textContent = f ? "Lädt hoch …" : "";
+    const topic = fixedTopic || topicSel.value;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    let meta = null;
+    try {
+      if (f) { await rpc("add_file", { pw: PW, fid: id, ftopic: topic, fname: f.name, fmime: f.type || "", fwho: who.value, fdata: await readB64(f) });
+        meta = { id, name: f.name, size: f.size, mime: f.type || "" }; }
+      setVal("n." + id, { topic, who: who.value, text, ts: Date.now(), file: meta });
+      NOTE_DRAFT[key] = { who: who.value, text: "", topic };
+      txt.value = ""; file.value = ""; msg.textContent = "Gespeichert ✓";
+      document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint()); renderNav();
+    } catch (e) {
+      msg.textContent = (e.status === 404) ? "Datei-Upload ist noch nicht freigeschaltet (SQL fehlt)." : "Fehler beim Hochladen.";
+    }
+    btn.disabled = false;
+  });
+  return el("div", { class: "nform" },
+    el("div", { class: "nform-row" }, who, topicSel), txt,
+    el("div", { class: "nform-row" }, el("label", { class: "filelbl" }, "Datei (optional, max. 5 MB)", file), btn), msg);
+}
+function noteItem(n, showTopic) {
+  const date = n.ts ? new Date(n.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const item = el("div", { class: "note" },
+    el("div", { class: "note-meta" }, el("b", {}, n.who || "?"), " · " + date,
+      showTopic ? el("a", { class: "qtag", href: n.topic && n.topic !== "allg" ? "#k/" + n.topic : "#notizen", style: "margin-left:6px;text-decoration:none" }, topicName(n.topic)) : null),
+    n.text ? el("div", { class: "note-text" }, n.text) : null);
+  const actions = el("div", { class: "note-actions" });
+  if (n.file) { const b = el("button", { type: "button", class: "filebtn" }, `⇩ ${n.file.name} (${fmtSize(n.file.size)})`); b.addEventListener("click", () => downloadFile(n.file, b)); actions.append(b); }
+  actions.append(el("button", { type: "button", class: "lnk", onclick: async () => {
+    if (!confirm("Notiz löschen?")) return;
+    if (n.file) { try { await rpc("delete_file", { pw: PW, fid: n.file.id }); } catch (e) {} }
+    setVal(n.key, null); document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint()); renderNav(); } }, "Löschen"));
+  item.append(actions);
+  return item;
+}
+function notesList(filterFn, showTopic) {
+  const box = el("div", { class: "nlist" }); box.dataset.notes = "1";
+  box.paint = () => { box.innerHTML = ""; const list = notes().filter(filterFn());
+    if (!list.length) box.append(el("div", { class: "empty", style: "font-size:13px;padding:8px 0" }, "Noch keine Notizen."));
+    list.forEach(n => box.append(noteItem(n, showTopic))); };
+  box.paint(); return box;
+}
+function notesCard(topic) {
+  return el("div", { class: "card notes-card" },
+    el("div", { class: "card-head" }, el("h3", {}, "Notizen aus dem Unterricht"), el("a", { href: "#notizen", class: "card-link" }, "Alle Notizen →")),
+    noteForm(topic), notesList(() => n => n.topic === topic, false));
+}
+let NOTE_FILTER = { who: "", topic: "" };
+function viewNotes(m) {
+  m.append(...header("Unterricht", "Unterrichtsnotizen", "Notizen und Unterlagen aus dem Unterricht. Am besten direkt beim passenden Thema erfassen, hier seht ihr alle zusammen."));
+  const fw = el("select", {}, el("option", { value: "" }, "Alle Personen"), ...MEMBERS.map(n => el("option", { value: n }, n)));
+  const ft = el("select", {}, el("option", { value: "" }, "Alle Themen"), ...TOPICS.map(([id, n]) => el("option", { value: id }, n)));
+  fw.value = NOTE_FILTER.who; ft.value = NOTE_FILTER.topic;
+  const list = notesList(() => n => (!NOTE_FILTER.who || n.who === NOTE_FILTER.who) && (!NOTE_FILTER.topic || n.topic === NOTE_FILTER.topic), true);
+  fw.addEventListener("change", () => { NOTE_FILTER.who = fw.value; list.paint(); });
+  ft.addEventListener("change", () => { NOTE_FILTER.topic = ft.value; list.paint(); });
+  m.append(el("div", { class: "notes-grid" },
+    el("div", { class: "card" }, el("h3", {}, "Neue Notiz"), noteForm(null)),
+    el("div", { class: "card" }, el("div", { class: "card-head" }, el("h3", {}, "Alle Notizen"), el("div", { class: "nfilter" }, fw, ft)), list)));
 }
 
 // ---- Offene Fragen ----
@@ -840,6 +1008,7 @@ function render() {
   else if (r.view === "todos") viewTodos(m);
   else if (r.view === "wuerdigungen") viewAppraisals(m);
   else if (r.view === "infos") viewInfos(m);
+  else if (r.view === "notizen") viewNotes(m);
   else if (r.view === "fragen") { m.append(...header("Gruppe", "Offene Fragen", "Fragen an den Dozenten und Dinge, die wir in der Gruppe klären müssen. Mit «✓ Geklärt» die Antwort festhalten.")); m.append(el("div", { class: "card", id: "fragen" }, questionsBlock())); }
   else viewDashboard(m);
   document.getElementById("side").classList.remove("open");
@@ -860,6 +1029,7 @@ function softRefresh() {
     else n.value = v ?? "";
   });
   document.querySelectorAll("[data-chips]").forEach(b => b.paint && b.paint());
+  document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint());
   if (r.view === "todos") updateTodoBits();
 }
 
