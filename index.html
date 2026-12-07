@@ -336,6 +336,7 @@
   .fold { padding: 0 18px; margin-bottom: 10px; } .fold > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; padding: 14px 18px; margin: 0 -18px; font-weight: 600; font-size: 14px; }
   .fold > summary::-webkit-details-marker { display: none; } .fold > summary::before { content: "▸"; margin-right: 10px; color: var(--muted); } .fold[open] > summary::before { content: "▾"; }
   .fold > summary > span:first-child { flex: 1; } .fold[open] { padding-bottom: 14px; }
+  .fold .src { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .fold ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; } .fold textarea { width: 100%; box-sizing: border-box; }
   @media (max-width: 760px) { .chmeta { grid-template-columns: 1fr; } .trow-main { flex-direction: column; gap: 8px; } }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
@@ -1081,6 +1082,12 @@ function viewChapter(m, id) {
   const ks = CH_KRIT[c.id] || [];
   m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req,
     ks.length ? el("a", { class: "req-krit", href: "#bewertung" }, "Bewertet in " + ks.map(k => `Kriterium ${k} (${RASTER[k - 1].title})`).join(", ") + " · max. 3 Punkte →") : null));
+  const top = el("div", { class: "foldtop" });
+  const th = THEORIE[c.id];
+  if (th) top.append(fold(`Theorie aus dem Unterricht (${th.blocks})`, null, el("ul", {}, ...th.items.map(x => el("li", {}, x))),
+    el("div", { class: "src" }, "Quelle: SIB-Folien Wirtschaftsinformatik. Modelle in der Doku beim Namen nennen.")));
+  if (c.scooty) top.append(fold("Bezug zur Fallstudie Scooty GmbH", null, el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
+  m.append(top);
   const sel = el("select"); STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
   m.append(el("div", { class: "card chmeta" },
     el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Verantwortlich"), chipField(`${c.id}.who`)),
@@ -1096,10 +1103,6 @@ function viewChapter(m, id) {
   m.append(fold(`Unterrichtsnotizen${bl.length ? " (" + bl.join(", ") + ")" : ""}`, nn,
     el("p", { class: "src", style: "margin:0 0 8px" }, "Notizen zu diesem Thema und alle Notizen aus " + (bl.length ? bl.join(" und ") : "diesem Thema") + "."),
     notesList(() => match, true), el("div", { class: "eyebrow", style: "margin:14px 0 6px" }, "Neue Notiz"), noteForm(c.id)));
-  const th = THEORIE[c.id];
-  if (th) m.append(fold(`Theorie aus dem Unterricht (${th.blocks})`, null, el("ul", {}, ...th.items.map(x => el("li", {}, x))),
-    el("div", { class: "src" }, "Quelle: SIB-Folien Wirtschaftsinformatik. Modelle in der Doku beim Namen nennen.")));
-  if (c.scooty) m.append(fold("Bezug zur Fallstudie Scooty GmbH", null, el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
   const fn = S(`${c.id}.notes`);
   const fd = fold("Freie Notizen & Links", fn ? "✎" : null, field(el("textarea", { placeholder: "Links zu Folien, Ideen, Absprachen …", style: "min-height:140px" }), `${c.id}.notes`, 900));
   m.append(fd);
