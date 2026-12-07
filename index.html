@@ -5,175 +5,204 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>TA Informatik – Gruppenseite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f7f9; --card: #fff; --ink: #1d2433; --muted: #6b7385; --line: #e3e6ec;
-    --accent: #2f5bea; --accent-soft: #e8eefe; --ok: #1f9d57; --ok-soft: #e4f5ec;
-    --warn: #b7791f; --warn-soft: #fdf3e1; --radius: 12px;
+    --black: #141311; --black-2: #1e1c19; --black-3: #2a2723;
+    --beige: #efe6d6; --beige-2: #e6dac5; --beige-3: #d9c9ad; --paper: #f8f3ea;
+    --ink: #1a1815; --muted: #7a7062; --muted-dark: #a89d8b;
+    --gold: #b08d57; --ok: #5b7f5a; --ok-soft: #dfe6d5; --prog: #b08d57; --prog-soft: #f1e4cc;
+    --rev: #8a6d9c; --rev-soft: #e8dfec; --open: #b9ad99;
+    --radius: 14px; --side: 270px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  header { background: var(--ink); color: #fff; padding: 28px 20px 24px; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-  header .wrap { padding: 0; }
-  h1 { margin: 0 0 6px; font-size: 26px; }
-  header p { margin: 0; color: #c8cede; }
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-  .stat { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
-  .stat b { display: block; font-size: 22px; }
-  .stat span { font-size: 13px; color: #c8cede; }
-  nav { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; gap: 4px; overflow-x: auto; padding: 8px 20px; }
-  nav a { padding: 6px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: 14px; }
-  nav a:hover { background: var(--accent-soft); }
-  #savestate { margin-left: auto; font-size: 13px; color: var(--muted); align-self: center; white-space: nowrap; }
-  section { margin: 28px 0; }
-  h2 { font-size: 20px; margin: 0 0 4px; }
-  .lead { color: var(--muted); margin: 0 0 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
-  .chap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-  .num { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px; border-radius: 6px; padding: 2px 7px; }
-  .chap h3 { margin: 0; font-size: 16px; }
-  .chap .req { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-  .chap.done { border-color: #bfe5cf; background: #fbfefc; }
-  label.f { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
-  input[type=text], input[type=date], select, textarea {
-    width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: #fff;
-    border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px;
-  }
-  textarea { resize: vertical; min-height: 60px; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  select.s-Offen { background: #f1f2f5; } select.s-InArbeit { background: var(--accent-soft); }
-  select.s-Review { background: var(--warn-soft); } select.s-Fertig { background: var(--ok-soft); }
-  .todo { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
-  .todo:first-of-type { border-top: 0; }
-  .todo input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); flex: none; cursor: pointer; }
-  .todo .t { flex: 1; }
-  .todo .t small { color: var(--muted); display: block; }
-  .todo.checked .t > span { text-decoration: line-through; color: var(--muted); }
-  .todo input.who { max-width: 170px; }
-  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
-  .bar i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .3s; }
-  .cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .info ul, .info ol { margin: 6px 0 0; padding-left: 20px; }
-  .info h3 { margin: 0 0 4px; font-size: 15px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  .checks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
-  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
-  .checks input { accent-color: var(--ok); width: 16px; height: 16px; }
-  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 30px 0 40px; }
-  /* Login */
-  #login { position: fixed; inset: 0; background: var(--ink); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
-  #login .box { background: #fff; border-radius: 14px; padding: 28px; width: 100%; max-width: 360px; }
-  #login h2 { margin-bottom: 6px; }
-  #login button { width: 100%; margin-top: 12px; padding: 10px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
-  #login .err { color: #c53030; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  html, body { margin: 0; }
+  body { font: 15px/1.5 Inter, -apple-system, "Segoe UI", sans-serif; background: var(--beige); color: var(--ink); }
+  .serif { font-family: Fraunces, Georgia, serif; }
   .hidden { display: none !important; }
+
+  /* Sidebar */
+  aside {
+    position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--black); color: var(--beige);
+    display: flex; flex-direction: column; padding: 26px 16px 18px; overflow-y: auto; z-index: 10;
+  }
+  .brand { padding: 0 10px 22px; border-bottom: 1px solid var(--black-3); margin-bottom: 16px; }
+  .brand small { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 11px; font-weight: 600; }
+  .brand h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 24px; margin: 4px 0 0; line-height: 1.15; }
+  .navlbl { color: var(--muted-dark); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 10px 6px; }
+  .nav a {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px;
+    color: var(--beige-2); text-decoration: none; font-size: 14px; cursor: pointer;
+  }
+  .nav a:hover { background: var(--black-2); }
+  .nav a.active { background: var(--beige); color: var(--black); }
+  .nav .n { font-size: 11px; font-weight: 600; color: var(--gold); width: 20px; flex: none; }
+  .nav a.active .n { color: var(--gold); }
+  .nav .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--black-3); border: 1.5px solid var(--open); }
+  .dot.InArbeit { background: var(--prog); border-color: var(--prog); }
+  .dot.Review { background: var(--rev); border-color: var(--rev); }
+  .dot.Fertig { background: var(--ok); border-color: var(--ok); }
+  .nav .ico { width: 20px; text-align: center; flex: none; color: var(--gold); }
+  .side-foot { margin-top: auto; padding: 16px 10px 0; color: var(--muted-dark); font-size: 12px; }
+  #savestate { color: var(--beige-3); }
+
+  /* Main */
+  main { margin-left: var(--side); padding: 34px 44px 60px; max-width: 1240px; }
+  .eyebrow { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 11px; font-weight: 600; }
+  h2.title { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 38px; margin: 4px 0 6px; line-height: 1.1; }
+  .sub { color: var(--muted); margin: 0 0 26px; max-width: 700px; }
+  .card { background: var(--paper); border: 1px solid var(--beige-3); border-radius: var(--radius); padding: 20px; }
+  .card.dark { background: var(--black); color: var(--beige); border-color: var(--black); }
+  .card h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .card.dark h3 { color: var(--gold); }
+
+  /* Dashboard */
+  .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .kpi .big { font-family: Fraunces, Georgia, serif; font-size: 54px; line-height: 1; font-weight: 500; }
+  .kpi .big small { font-size: 20px; color: var(--muted); font-family: Inter, sans-serif; }
+  .card.dark .big small { color: var(--muted-dark); }
+  .kpi .lbl { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .card.dark .lbl { color: var(--beige-3); }
+  .timeline { height: 6px; background: var(--black-3); border-radius: 99px; margin-top: 16px; overflow: hidden; }
+  .timeline i { display: block; height: 100%; background: var(--gold); }
+  .tl-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-dark); margin-top: 6px; }
+  .ring { width: 92px; height: 92px; flex: none; }
+  .ringrow { display: flex; align-items: center; gap: 16px; }
+  .dash2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .stack { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--beige-2); margin: 4px 0 12px; }
+  .stack i { display: block; height: 100%; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .dot { border-width: 0; }
+  .ch-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ch-table td { padding: 9px 6px; border-top: 1px solid var(--beige-2); vertical-align: middle; }
+  .ch-table tr { cursor: pointer; }
+  .ch-table tr:hover td { background: var(--beige); }
+  .ch-table .n { color: var(--gold); font-weight: 600; font-size: 12px; width: 28px; }
+  .ch-table .who { color: var(--muted); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 99px; background: var(--beige-2); color: var(--muted); white-space: nowrap; }
+  .pill.InArbeit { background: var(--prog-soft); color: #7d6136; }
+  .pill.Review { background: var(--rev-soft); color: #634a73; }
+  .pill.Fertig { background: var(--ok-soft); color: #3f5d3e; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--beige-2); font-size: 14px; }
+  .list li:first-child { border-top: 0; }
+  .list .muted { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .late { color: #a0452e !important; font-weight: 600; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .people { display: flex; flex-wrap: wrap; gap: 8px; }
+  .person { background: var(--beige); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+  .person b { display: block; font-size: 14px; }
+  .apr-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .apr { font-size: 13px; padding: 6px 10px; border-radius: 9px; background: var(--beige-2); color: var(--muted); }
+  .apr.ok { background: var(--ok-soft); color: #3f5d3e; }
+
+  /* Forms */
+  label.f { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; font-weight: 500; }
+  input[type=text], input[type=date], select, textarea, input[type=password] {
+    width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: #fff;
+    border: 1px solid var(--beige-3); border-radius: 10px; padding: 9px 11px;
+  }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--prog-soft); border-color: var(--gold); }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .req-box { background: var(--black); color: var(--beige); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; }
+  .req-box .eyebrow { display: block; margin-bottom: 4px; }
+  .pager { display: flex; justify-content: space-between; margin-top: 18px; }
+  .btn { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--beige-3); background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--gold); }
+  .btn.primary { background: var(--black); color: var(--beige); border-color: var(--black); }
+
+  /* To-dos */
+  .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
+  .todo:first-of-type { border-top: 0; }
+  .todo input[type=checkbox], .checks input { appearance: none; width: 20px; height: 20px; border: 1.5px solid var(--beige-3); border-radius: 6px; background: #fff; margin: 1px 0 0; flex: none; cursor: pointer; display: grid; place-content: center; }
+  .todo input[type=checkbox]:checked, .checks input:checked { background: var(--black); border-color: var(--black); }
+  .todo input[type=checkbox]:checked::after, .checks input:checked::after { content: ""; width: 10px; height: 6px; border: 2px solid var(--beige); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .todo .t { flex: 1; }
+  .todo .t small { color: var(--muted); display: block; font-size: 12px; }
+  .todo.checked .t > span { text-decoration: line-through; color: var(--muted); }
+  .todo input.who { max-width: 150px; padding: 6px 9px; font-size: 13px; }
+  .bar { height: 6px; background: var(--beige-2); border-radius: 99px; overflow: hidden; margin: 2px 0 14px; }
+  .bar i { display: block; height: 100%; background: var(--black); transition: width .3s; }
+
+  /* Appraisals */
+  .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+  .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+  .checks input { width: 17px; height: 17px; border-radius: 5px; margin: 0; }
+
+  /* Infos */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .info-grid ul, .info-grid ol { margin: 0; padding-left: 20px; }
+  .info-grid li { margin: 4px 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
+  .tbl th, .tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--beige-2); }
+  .tbl th { color: var(--muted); font-weight: 500; font-size: 12px; }
+
+  /* Login */
+  #login { position: fixed; inset: 0; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  #login .box { background: var(--beige); border-radius: 18px; padding: 34px; width: 100%; max-width: 380px; }
+  #login h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 30px; margin: 4px 0 6px; }
+  #login p { color: var(--muted); margin: 0 0 18px; }
+  #login button { width: 100%; margin-top: 12px; }
+  #login .err { color: #a0452e; font-size: 13px; min-height: 18px; margin-top: 10px; }
+
+  /* Mobile */
+  .menu-btn { display: none; }
+  @media (max-width: 900px) {
+    aside { transform: translateX(-100%); transition: transform .2s; width: 280px; }
+    aside.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
+    main { margin-left: 0; padding: 70px 18px 40px; }
+    .menu-btn { display: block; position: fixed; top: 14px; left: 14px; z-index: 9; background: var(--black); color: var(--beige); border: 0; border-radius: 10px; padding: 9px 13px; font: inherit; font-weight: 600; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .dash2, .todo-cols, .info-grid, .row3 { grid-template-columns: 1fr; }
+    h2.title { font-size: 30px; }
+  }
+  @media (max-width: 600px) { .kpis { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
 <div id="login">
   <form class="box" id="loginForm">
+    <span class="eyebrow">Gruppenseite</span>
     <h2>TA Informatik</h2>
-    <p class="lead">Gruppenseite. Bitte das Gruppen-Passwort eingeben.</p>
-    <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password" style="width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px">
-    <button type="submit">Öffnen</button>
+    <p>Bitte das Gruppen-Passwort eingeben.</p>
+    <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
+    <button class="btn primary" type="submit">Öffnen</button>
     <div class="err" id="loginErr"></div>
   </form>
 </div>
 
 <div id="app" class="hidden">
-<header>
-  <div class="wrap">
-    <h1>TA Informatik – Gruppenseite</h1>
-    <p>Wir sind die IT-Leitung unserer Projektwerkstatt-Firma: IT neu definieren und dem Verwaltungsrat präsentieren.</p>
-    <div class="stats">
-      <div class="stat"><b id="countdown">–</b><span>Tage bis Abgabe (11.5.2027)</span></div>
-      <div class="stat"><b id="statChap">–</b><span>Kapitel fertig</span></div>
-      <div class="stat"><b id="statTodo">–</b><span>To-dos erledigt</span></div>
+  <button class="menu-btn" id="menuBtn">☰ Themen</button>
+  <aside id="side">
+    <div class="brand">
+      <small>Transferaufgabe HF</small>
+      <h1>TA Informatik</h1>
     </div>
-  </div>
-</header>
-
-<nav><div class="wrap">
-  <a href="#kapitel">Kapitel</a>
-  <a href="#todos">To-dos</a>
-  <a href="#wuerdigungen">Kritische Würdigungen</a>
-  <a href="#infos">Vorgaben &amp; Infos</a>
-  <span id="savestate">Verbunden</span>
-</div></nav>
-
-<main class="wrap">
-
-  <section id="kapitel">
-    <h2>Kapitel</h2>
-    <p class="lead">Tragt euch als verantwortlich ein, setzt den Status und schreibt Notizen. Alles wird automatisch gespeichert.</p>
-    <div class="bar"><i id="barChap"></i></div>
-    <div class="grid" id="chapters"></div>
-  </section>
-
-  <section id="todos">
-    <h2>To-dos</h2>
-    <p class="lead">Abhaken, was erledigt ist. Den Upload macht jede Person selbst, vor dem Präsentationstag.</p>
-    <div class="bar"><i id="barTodo"></i></div>
-    <div class="cols" id="todoCols"></div>
-  </section>
-
-  <section id="wuerdigungen">
-    <h2>Kritische Würdigungen</h2>
-    <p class="lead">Jede Person schreibt eine eigene Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen <b>aller</b> Gruppenmitglieder in beiden Dateien.</p>
-    <div class="grid" id="appraisals"></div>
-  </section>
-
-  <section id="infos">
-    <h2>Vorgaben &amp; Infos</h2>
-    <p class="lead">Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen.</p>
-    <div class="cols">
-      <div class="card info">
-        <h3>Was wir abgeben</h3>
-        <table>
-          <tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
-          <tr><td>KTA (Dokumentation)</td><td>ca. 30–40 Folien</td><td>Gruppenarbeit</td></tr>
-          <tr><td>Präsentation</td><td>ca. 15 Folien</td><td>Auszug aus der KTA, nichts Neues</td></tr>
-          <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>alle in beiden Dateien</td></tr>
-        </table>
-        <ul>
-          <li>Medium: PowerPoint (Vorlage oder eigene Folien nach Struktur)</li>
-          <li>Tabellen und Grafiken sind erwünscht</li>
-        </ul>
-      </div>
-      <div class="card info">
-        <h3>Präsentationstag</h3>
-        <ul>
-          <li>15 Min. Präsentation und 15 Min. Fragen</li>
-          <li>Alle präsentieren einen Teil, keine Stellvertretung</li>
-          <li>Max. 1 weiteres Medium neben den Folien</li>
-        </ul>
-        <h3 style="margin-top:14px">Arbeitsweise</h3>
-        <ol>
-          <li>Eine Hauptdatei (KTA) führen.</li>
-          <li>Am Schluss eine Kopie als Präsentation speichern und kürzen.</li>
-          <li>Folien löschen statt ausblenden, sonst evtl. im PDF.</li>
-        </ol>
-      </div>
+    <div class="nav" id="nav"></div>
+    <div class="side-foot">
+      <div id="savestate">Verbunden</div>
+      <div>Abgabe: 11.5.2027</div>
     </div>
-  </section>
-</main>
-<footer>Änderungen werden für alle gespeichert und alle 15 Sekunden aktualisiert.</footer>
+  </aside>
+  <main id="main"></main>
 </div>
 
 <script>
-// ---- Konfiguration (wird beim Einrichten ausgefüllt) ----
+// ---- Konfiguration ----
 const SUPABASE_URL = "https://aqtnoetsujgwpvyqcrvq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_t2G7hG-MaVnlGj5rdcs9-A_jNYtEkLu";
 const DEADLINE = "2027-05-11";
+const START = "2026-12-07";
 
-// ---- Struktur der Seite (Änderungen nur hier im Code) ----
+// ---- Struktur (Änderungen nur hier im Code) ----
 const CHAPTERS = [
   { id: "c01", num: "01", title: "Unternehmen", req: "Vorstellung und Unternehmensstrategie" },
   { id: "c02", num: "02", title: "ICT-Strategie", req: "6 Teilstrategien mit Begründung: Infrastruktur, Sourcing, Applikationen, Innovation, Investment, IT-Security" },
@@ -187,8 +216,9 @@ const CHAPTERS = [
   { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat" },
 ];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
+const STATUS_COLOR = { "Offen": "var(--open)", "In Arbeit": "var(--prog)", "Review": "var(--rev)", "Fertig": "var(--ok)" };
 const TODO_GROUPS = [
-  { title: "1 · Vorbereitung Upload", items: [
+  { title: "Vorbereitung Upload", items: [
     { id: "t1", text: "Eigene kritische Würdigung geschrieben", hint: "Alle" },
     { id: "t2", text: "Würdigungen aller Gruppenmitglieder gesammelt", hint: "Frist in der Gruppe abmachen" },
     { id: "t3", text: "Alle Würdigungen mit Namen an die KTA angehängt" },
@@ -198,13 +228,14 @@ const TODO_GROUPS = [
     { id: "t7", text: "Beide Dateien als PDF exportiert und kontrolliert" },
     { id: "t8", text: "Dateien eindeutig benannt" },
   ]},
-  { title: "2 · Upload StudyHub (bis 11.5.2027)", items: [
+  { title: "Upload StudyHub · bis 11.5.2027", items: [
     { id: "u1", text: "KTA hochgeladen", hint: "Jede Person selbst" },
     { id: "u2", text: "Präsentation hochgeladen", hint: "Jede Person selbst" },
     { id: "u3", text: "Upload geprüft", hint: "Jede Person selbst" },
   ]},
 ];
 const MEMBER_SLOTS = 5;
+const ALL_TODOS = TODO_GROUPS.flatMap(g => g.items);
 
 // ---- Daten ----
 let PW = localStorage.getItem("ta_pw") || "";
@@ -220,127 +251,275 @@ async function rpc(fn, body) {
   const t = await r.text();
   return t ? JSON.parse(t) : null;
 }
-
+let pendingSaves = 0;
 const saveTimers = {};
 function setVal(key, value, delay = 0) {
   STATE[key] = value;
-  updateStats();
+  renderNav();
   clearTimeout(saveTimers[key]);
   status("Speichert …");
   saveTimers[key] = setTimeout(async () => {
+    pendingSaves++;
     try { await rpc("set_value", { pw: PW, k: key, v: value }); status("Gespeichert ✓"); }
-    catch (e) { status("Fehler beim Speichern – bitte neu laden"); }
+    catch (e) { status("Fehler beim Speichern – neu laden"); }
+    finally { pendingSaves--; delete saveTimers[key]; }
   }, delay);
 }
 function status(t) { document.getElementById("savestate").textContent = t; }
+const S = k => STATE[k];
+const chStatus = c => S(`${c.id}.status`) || "Offen";
+const cls = s => s.replace(/\s/g, "");
 
-// ---- Aufbau ----
+// ---- Helfer ----
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
   }
-  for (const k of kids) n.append(k);
+  for (const k of kids) if (k != null) n.append(k);
   return n;
 }
-function bindInput(node, key, delay = 600) {
+function field(node, key, delay = 600) {
   node.dataset.key = key;
-  const ev = node.tagName === "SELECT" || node.type === "date" ? "change" : "input";
-  node.addEventListener(ev, () => setVal(key, node.value, ev === "change" ? 0 : delay));
+  const v = S(key);
+  if (node.type === "checkbox") node.checked = !!v;
+  else if (node.tagName === "SELECT") node.value = v || node.options[0].value;
+  else node.value = v ?? "";
+  if (node.type === "checkbox") node.addEventListener("change", () => { setVal(key, node.checked); afterChange(); });
+  else {
+    const ev = node.tagName === "SELECT" || node.type === "date" ? "change" : "input";
+    node.addEventListener(ev, () => { setVal(key, node.value, ev === "change" ? 0 : delay); if (ev === "change") afterChange(); });
+  }
+  return node;
 }
-function bindCheck(node, key) {
-  node.dataset.key = key;
-  node.addEventListener("change", () => setVal(key, node.checked));
+function afterChange() { if (route().view === "todos") updateTodoBits(); }
+const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" });
+const daysUntil = d => Math.ceil((new Date(d + "T23:59:59") - new Date()) / 86400000);
+
+// ---- Navigation ----
+function route() {
+  const h = location.hash.slice(1) || "dashboard";
+  if (h.startsWith("k/")) return { view: "chapter", id: h.slice(2) };
+  return { view: h };
+}
+function renderNav() {
+  const r = route();
+  const nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  const link = (hash, ...kids) => el("a", { href: "#" + hash, class: (location.hash.slice(1) || "dashboard") === hash ? "active" : "" }, ...kids);
+  nav.append(link("dashboard", el("span", { class: "ico" }, "◐"), el("span", { class: "t" }, "Dashboard")));
+  nav.append(el("div", { class: "navlbl" }, "Themen"));
+  for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
+  nav.append(el("div", { class: "navlbl" }, "Abgabe"));
+  const td = ALL_TODOS.filter(t => S(`${t.id}.done`)).length;
+  nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), el("span", { class: "n", style: "width:auto" }, `${td}/${ALL_TODOS.length}`)));
+  nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen")));
+  nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
 }
 
-function build() {
-  const ch = document.getElementById("chapters");
+// ---- Views ----
+function header(eyebrow, title, sub) {
+  return [el("div", { class: "eyebrow" }, eyebrow), el("h2", { class: "title" }, title), sub ? el("p", { class: "sub" }, sub) : el("div", { style: "height:14px" })];
+}
+function ring(pct, label) {
+  const r = 38, c = 2 * Math.PI * r;
+  return el("div", { class: "ring", html:
+    `<svg viewBox="0 0 92 92" width="92" height="92"><circle cx="46" cy="46" r="${r}" fill="none" stroke="#2a2723" stroke-width="8"/>
+     <circle cx="46" cy="46" r="${r}" fill="none" stroke="#b08d57" stroke-width="8" stroke-linecap="round"
+       stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 46 46)"/>
+     <text x="46" y="51" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="20" fill="#efe6d6">${label}</text></svg>` });
+}
+
+function viewDashboard(m) {
+  const days = daysUntil(DEADLINE);
+  const totalSpan = (new Date(DEADLINE) - new Date(START)) / 86400000;
+  const elapsed = Math.min(1, Math.max(0, 1 - days / totalSpan));
+  const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
+  CHAPTERS.forEach(c => counts[chStatus(c)]++);
+  const score = (counts["Fertig"] + counts["Review"] * 0.75 + counts["In Arbeit"] * 0.4) / CHAPTERS.length;
+  const td = ALL_TODOS.filter(t => S(`${t.id}.done`)).length;
+  const members = [...Array(MEMBER_SLOTS)].map((_, i) => ({ name: S(`m${i + 1}.name`), sub: S(`m${i + 1}.submitted`) })).filter(m => m.name);
+  const subCount = members.filter(m => m.sub).length;
+
+  m.append(...header("Übersicht", "Wo wir stehen", "IT-Leitung unserer Projektwerkstatt-Firma: IT neu definieren und dem Verwaltungsrat präsentieren."));
+
+  m.append(el("div", { class: "kpis" },
+    el("div", { class: "card dark kpi" },
+      el("h3", {}, "Zeit bis Abgabe"),
+      el("div", { class: "big" }, days >= 0 ? String(days) : "0", el("small", {}, " Tage")),
+      el("div", { class: "lbl" }, `Upload StudyHub am ${fmtDate(DEADLINE)} · ca. ${Math.max(0, Math.floor(days / 7))} Wochen`),
+      el("div", { class: "timeline" }, el("i", { style: `width:${elapsed * 100}%` })),
+      el("div", { class: "tl-lbl" }, el("span", {}, "Start " + fmtDate(START)), el("span", {}, "Abgabe"))),
+    el("div", { class: "card dark kpi" },
+      el("h3", {}, "Gesamtfortschritt"),
+      el("div", { class: "ringrow" }, ring(score, Math.round(score * 100) + "%"),
+        el("div", { class: "lbl", style: "margin:0" }, "gewichtet nach Status der Kapitel"))),
+    el("div", { class: "card kpi" },
+      el("h3", {}, "Kapitel fertig"),
+      el("div", { class: "big" }, String(counts["Fertig"]), el("small", {}, ` / ${CHAPTERS.length}`)),
+      el("div", { class: "lbl" }, `${counts["In Arbeit"]} in Arbeit · ${counts["Review"]} im Review`)),
+    el("div", { class: "card kpi" },
+      el("h3", {}, "To-dos erledigt"),
+      el("div", { class: "big" }, String(td), el("small", {}, ` / ${ALL_TODOS.length}`)),
+      el("div", { class: "lbl" }, members.length ? `Würdigungen eingereicht: ${subCount} / ${members.length}` : "Würdigungen: noch keine Namen"))));
+
+  // Kapitelstatus
+  const stack = el("div", { class: "stack" });
+  for (const s of STATUSES) if (counts[s]) stack.append(el("i", { style: `width:${counts[s] / CHAPTERS.length * 100}%;background:${STATUS_COLOR[s]}`, title: `${s}: ${counts[s]}` }));
+  const legend = el("div", { class: "legend" }, ...STATUSES.map(s => el("span", {}, el("span", { class: "dot", style: `background:${STATUS_COLOR[s]}` }), `${s} ${counts[s]}`)));
+  const tbl = el("table", { class: "ch-table" });
   for (const c of CHAPTERS) {
-    const sel = el("select");
-    STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
-    bindInput(sel, `${c.id}.status`);
-    const who = el("input", { type: "text", placeholder: "Name(n)" }); bindInput(who, `${c.id}.who`);
-    const due = el("input", { type: "date" }); bindInput(due, `${c.id}.due`);
-    const notes = el("textarea", { placeholder: "Notizen, Links, offene Fragen …" }); bindInput(notes, `${c.id}.notes`);
-    ch.append(el("div", { class: "card chap", id: `card-${c.id}` },
-      el("div", { class: "chap-head" }, el("span", { class: "num" }, c.num), el("h3", {}, c.title)),
-      el("p", { class: "req" }, c.req),
-      el("div", { class: "row2" },
-        el("div", {}, el("label", { class: "f" }, "Verantwortlich"), who),
-        el("div", {}, el("label", { class: "f" }, "Status"), sel)),
-      el("label", { class: "f" }, "Fertig bis"), due,
-      el("label", { class: "f" }, "Notizen"), notes));
+    const st = chStatus(c), due = S(`${c.id}.due`);
+    const dueTxt = due ? fmtDate(due) : "";
+    const late = due && daysUntil(due) < 0 && st !== "Fertig";
+    tbl.append(el("tr", { onclick: () => location.hash = "k/" + c.id },
+      el("td", { class: "n" }, c.num), el("td", {}, c.title),
+      el("td", { class: "who" }, S(`${c.id}.who`) || "–"),
+      el("td", { class: "who" + (late ? " late" : "") }, dueTxt),
+      el("td", { style: "text-align:right" }, el("span", { class: "pill " + cls(st) }, st))));
   }
 
-  const tc = document.getElementById("todoCols");
-  for (const g of TODO_GROUPS) {
-    const card = el("div", { class: "card" }, el("h3", { style: "margin:0 0 4px;font-size:15px" }, g.title));
-    for (const t of g.items) {
-      const cb = el("input", { type: "checkbox" }); bindCheck(cb, `${t.id}.done`);
-      const who = el("input", { type: "text", class: "who", placeholder: "Wer?" }); bindInput(who, `${t.id}.who`);
-      const tx = el("div", { class: "t" }, el("span", {}, t.text));
-      if (t.hint) tx.append(el("small", {}, t.hint));
-      card.append(el("label", { class: "todo", id: `row-${t.id}` }, cb, tx, who));
-    }
-    tc.append(card);
-  }
+  // Nächste Termine
+  const upcoming = CHAPTERS.filter(c => S(`${c.id}.due`) && chStatus(c) !== "Fertig")
+    .map(c => ({ c, due: S(`${c.id}.due`) })).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6);
+  const ul = el("ul", { class: "list" });
+  if (!upcoming.length) ul.append(el("li", { class: "empty" }, "Noch keine «Fertig bis»-Daten gesetzt."));
+  upcoming.forEach(({ c, due }) => { const d = daysUntil(due);
+    ul.append(el("li", {}, el("span", {}, `${c.num} ${c.title}`), el("span", { class: "muted" + (d < 0 ? " late" : "") }, d < 0 ? `${-d} T. überfällig` : d === 0 ? "heute" : `in ${d} T.`))); });
+  ul.append(el("li", {}, el("b", {}, "Abgabe StudyHub"), el("span", { class: "muted" }, `in ${days} T.`)));
 
-  const ap = document.getElementById("appraisals");
+  // Verantwortliche
+  const byPerson = {};
+  CHAPTERS.forEach(c => (S(`${c.id}.who`) || "").split(/[,&\/+]| und /).map(x => x.trim()).filter(Boolean)
+    .forEach(p => { (byPerson[p] ||= []).push(c); }));
+  const people = el("div", { class: "people" });
+  const names = Object.keys(byPerson).sort();
+  if (!names.length) people.append(el("div", { class: "empty" }, "Noch niemand eingetragen. Öffnet ein Thema links und tragt euch ein."));
+  names.forEach(p => { const cs = byPerson[p], f = cs.filter(c => chStatus(c) === "Fertig").length;
+    people.append(el("div", { class: "person" }, el("b", {}, p), `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig`)); });
+
+  // Würdigungen
+  const apr = el("div", { class: "apr-row" });
+  if (!members.length) apr.append(el("div", { class: "empty" }, "Noch keine Namen eingetragen."));
+  members.forEach(mm => apr.append(el("span", { class: "apr" + (mm.sub ? " ok" : "") }, (mm.sub ? "✓ " : "○ ") + mm.name)));
+
+  m.append(el("div", { class: "dash2" },
+    el("div", { class: "card" }, el("h3", {}, "Status der Themen"), stack, legend, tbl),
+    el("div", { style: "display:flex;flex-direction:column;gap:16px" },
+      el("div", { class: "card" }, el("h3", {}, "Nächste Termine"), ul),
+      el("div", { class: "card" }, el("h3", {}, "Wer macht was"), people),
+      el("div", { class: "card" }, el("h3", {}, "Kritische Würdigungen"), apr))));
+}
+
+function viewChapter(m, id) {
+  const i = CHAPTERS.findIndex(c => c.id === id);
+  if (i < 0) { location.hash = ""; return; }
+  const c = CHAPTERS[i];
+  m.append(...header(`Kapitel ${c.num}`, c.title));
+  m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req));
+  const sel = el("select"); STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
+  m.append(el("div", { class: "card" },
+    el("div", { class: "row3" },
+      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Verantwortlich"), field(el("input", { type: "text", placeholder: "Name(n), mit Komma getrennt" }), `${c.id}.who`)),
+      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Status"), field(sel, `${c.id}.status`)),
+      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Fertig bis"), field(el("input", { type: "date" }), `${c.id}.due`))),
+    el("label", { class: "f" }, "Notizen, Ideen, Links"),
+    field(el("textarea", { placeholder: "Was ist schon gemacht? Offene Fragen? Link zur Folie …", style: "min-height:220px" }), `${c.id}.notes`, 900)));
+  const prev = CHAPTERS[i - 1], next = CHAPTERS[i + 1];
+  m.append(el("div", { class: "pager" },
+    prev ? el("a", { class: "btn", href: "#k/" + prev.id }, "← " + prev.title) : el("span"),
+    next ? el("a", { class: "btn primary", href: "#k/" + next.id }, next.title + " →") : el("a", { class: "btn primary", href: "#dashboard" }, "Zum Dashboard →")));
+}
+
+function viewTodos(m) {
+  m.append(...header("Abgabe", "To-dos", "Abhaken, was erledigt ist. Den Upload macht jede Person selbst, vor dem Präsentationstag."));
+  const cols = el("div", { class: "todo-cols" });
+  TODO_GROUPS.forEach((g, gi) => {
+    const card = el("div", { class: "card" }, el("h3", {}, g.title), el("div", { class: "bar" }, el("i", { id: "bar" + gi })));
+    g.items.forEach(t => {
+      const tx = el("div", { class: "t" }, el("span", {}, t.text), t.hint ? el("small", {}, t.hint) : null);
+      card.append(el("label", { class: "todo", id: "row-" + t.id },
+        field(el("input", { type: "checkbox" }), `${t.id}.done`), tx,
+        field(el("input", { type: "text", class: "who", placeholder: "Wer?" }), `${t.id}.who`)));
+    });
+    cols.append(card);
+  });
+  m.append(cols);
+  updateTodoBits();
+}
+function updateTodoBits() {
+  TODO_GROUPS.forEach((g, gi) => {
+    const d = g.items.filter(t => S(`${t.id}.done`)).length;
+    const b = document.getElementById("bar" + gi); if (b) b.style.width = `${d / g.items.length * 100}%`;
+    g.items.forEach(t => document.getElementById("row-" + t.id)?.classList.toggle("checked", !!S(`${t.id}.done`)));
+  });
+}
+
+function viewAppraisals(m) {
+  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt eine eigene: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
+  const g = el("div", { class: "apr-grid" });
   for (let i = 1; i <= MEMBER_SLOTS; i++) {
     const k = `m${i}`;
-    const name = el("input", { type: "text", placeholder: `Name Gruppenmitglied ${i}` }); bindInput(name, `${k}.name`);
-    const txt = el("textarea", { placeholder: "Kritische Würdigung (oder Link zum Dokument) …", style: "min-height:110px" }); bindInput(txt, `${k}.text`, 1000);
-    const mk = (lbl, key) => { const c = el("input", { type: "checkbox" }); bindCheck(c, `${k}.${key}`); return el("label", {}, c, lbl); };
-    ap.append(el("div", { class: "card" },
-      el("label", { class: "f", style: "margin-top:0" }, "Name"), name,
-      el("label", { class: "f" }, "Würdigung"), txt,
-      el("div", { class: "checks" }, mk("Eingereicht", "submitted"), mk("In KTA", "inKta"), mk("In Präsentation", "inPres"))));
+    const ck = (lbl, key) => el("label", {}, field(el("input", { type: "checkbox" }), `${k}.${key}`), lbl);
+    g.append(el("div", { class: "card" },
+      el("label", { class: "f", style: "margin-top:0" }, "Name"), field(el("input", { type: "text", placeholder: `Gruppenmitglied ${i}` }), `${k}.name`),
+      el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Ausblick · Mehrwert …" }), `${k}.text`, 1000),
+      el("div", { class: "checks" }, ck("Eingereicht", "submitted"), ck("In KTA", "inKta"), ck("In Präsentation", "inPres"))));
   }
+  m.append(g);
+}
+
+function viewInfos(m) {
+  m.append(...header("Rahmenbedingungen", "Vorgaben & Infos", "Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen."));
+  m.append(el("div", { class: "info-grid" },
+    el("div", { class: "card", html: `<h3>Was wir abgeben</h3>
+      <table class="tbl"><tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
+      <tr><td>KTA (Dokumentation)</td><td>ca. 30–40 Folien</td><td>Gruppenarbeit</td></tr>
+      <tr><td>Präsentation</td><td>ca. 15 Folien</td><td>Auszug aus der KTA, nichts Neues</td></tr>
+      <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>alle in beiden Dateien</td></tr></table>
+      <ul><li>Medium: PowerPoint (Vorlage oder eigene Folien nach Struktur)</li><li>Tabellen und Grafiken sind erwünscht</li>
+      <li>Upload: jede Person selbst, PPT oder PDF, bis 11.5.2027</li></ul>` }),
+    el("div", { class: "card", html: `<h3>Präsentationstag</h3>
+      <ul><li>15 Min. Präsentation und 15 Min. Fragen</li><li>Alle präsentieren einen Teil, keine Stellvertretung</li><li>Max. 1 weiteres Medium neben den Folien</li></ul>
+      <h3 style="margin-top:20px">Arbeitsweise</h3>
+      <ol><li>Eine Hauptdatei (KTA) führen.</li><li>Am Schluss eine Kopie als Präsentation speichern und kürzen.</li><li>Folien löschen statt ausblenden, sonst evtl. im PDF.</li></ol>` })));
 }
 
 function render() {
-  document.querySelectorAll("[data-key]").forEach(n => {
-    if (n === document.activeElement) return; // nicht überschreiben, während jemand tippt
-    const v = STATE[n.dataset.key];
-    if (n.type === "checkbox") n.checked = !!v;
-    else if (n.tagName === "SELECT") n.value = v || STATUSES[0];
-    else n.value = v ?? "";
-  });
-  updateStats();
+  renderNav();
+  const m = document.getElementById("main");
+  m.innerHTML = "";
+  const r = route();
+  if (r.view === "chapter") viewChapter(m, r.id);
+  else if (r.view === "todos") viewTodos(m);
+  else if (r.view === "wuerdigungen") viewAppraisals(m);
+  else if (r.view === "infos") viewInfos(m);
+  else viewDashboard(m);
+  document.getElementById("side").classList.remove("open");
 }
 
-function updateStats() {
-  let done = 0;
-  for (const c of CHAPTERS) {
-    const s = STATE[`${c.id}.status`] || "Offen";
-    const card = document.getElementById(`card-${c.id}`);
-    card.classList.toggle("done", s === "Fertig");
-    const sel = card.querySelector("select");
-    sel.className = "s-" + s.replace(/\s/g, "");
-    if (s === "Fertig") done++;
-  }
-  const items = TODO_GROUPS.flatMap(g => g.items);
-  let td = 0;
-  for (const t of items) {
-    const on = !!STATE[`${t.id}.done`];
-    document.getElementById(`row-${t.id}`).classList.toggle("checked", on);
-    if (on) td++;
-  }
-  document.getElementById("statChap").textContent = `${done} / ${CHAPTERS.length}`;
-  document.getElementById("statTodo").textContent = `${td} / ${items.length}`;
-  document.getElementById("barChap").style.width = `${100 * done / CHAPTERS.length}%`;
-  document.getElementById("barTodo").style.width = `${100 * td / items.length}%`;
-  const days = Math.ceil((new Date(DEADLINE + "T23:59:59") - new Date()) / 86400000);
-  document.getElementById("countdown").textContent = days >= 0 ? days : "vorbei";
+function softRefresh() {
+  // Felder aktualisieren, ohne zu stören, wer gerade tippt
+  const r = route();
+  if (r.view === "dashboard") { const y = scrollY; render(); scrollTo(0, y); return; }
+  renderNav();
+  document.querySelectorAll("[data-key]").forEach(n => {
+    if (n === document.activeElement || saveTimers[n.dataset.key]) return;
+    const v = S(n.dataset.key);
+    if (n.type === "checkbox") n.checked = !!v;
+    else if (n.tagName === "SELECT") n.value = v || n.options[0].value;
+    else n.value = v ?? "";
+  });
+  if (r.view === "todos") updateTodoBits();
 }
 
 async function refresh() {
-  try {
-    const pending = Object.keys(saveTimers).length && document.getElementById("savestate").textContent.startsWith("Speichert");
-    if (pending) return;
-    STATE = await rpc("get_state", { pw: PW }) || {};
-    render();
-  } catch (e) { status("Offline – neu laden"); }
+  if (pendingSaves || Object.keys(saveTimers).length) return;
+  try { const s = await rpc("get_state", { pw: PW }); if (s) { STATE = s; softRefresh(); } }
+  catch (e) { status("Offline – neu laden"); }
 }
 
 async function login(pw) {
@@ -350,17 +529,16 @@ async function login(pw) {
     document.getElementById("login").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
     render();
+    addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
     setInterval(refresh, 15000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-    return true;
   } catch (e) {
     localStorage.removeItem("ta_pw");
     document.getElementById("loginErr").textContent = e.status && e.status < 500 ? "Falsches Passwort." : "Verbindung fehlgeschlagen.";
-    return false;
   }
 }
 
-build();
+document.getElementById("menuBtn").addEventListener("click", () => document.getElementById("side").classList.toggle("open"));
 document.getElementById("loginForm").addEventListener("submit", e => { e.preventDefault(); login(document.getElementById("pw").value); });
 if (PW) login(PW);
 </script>
