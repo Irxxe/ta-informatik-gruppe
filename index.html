@@ -134,6 +134,14 @@
   .chip.on { background: var(--black); color: var(--beige); border-color: var(--black); }
   .person.idle { opacity: .6; }
   select.who { max-width: 150px; padding: 6px 9px; font-size: 13px; }
+  .ppt { display: flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 12px; padding: 11px 12px; margin: 0 0 14px; background: var(--gold); color: var(--black); }
+  .ppt:hover { filter: brightness(1.06); }
+  .ppt b { display: block; font-size: 14px; } .ppt small { display: block; font-size: 11px; opacity: .75; }
+  .ppt-ico { width: 30px; height: 30px; border-radius: 8px; background: #c4462b; color: #fff; font-weight: 700; display: grid; place-content: center; flex: none; }
+  .ppt-arrow { margin-left: auto; font-size: 16px; }
+  .ppt.big { background: var(--black); color: var(--beige); padding: 16px 20px; margin-bottom: 16px; }
+  .ppt.big b { font-size: 17px; } .ppt.big .ppt-arrow { color: var(--gold); font-size: 20px; }
+  .ppt.big .ppt-ico { width: 40px; height: 40px; font-size: 18px; }
   /* To-dos */
   .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
@@ -204,6 +212,7 @@
       <small>Fallstudie Scooty GmbH</small>
       <h1>TA Informatik</h1>
     </div>
+    <div id="pptSide"></div>
     <div class="nav" id="nav"></div>
     <div class="side-foot">
       <div id="savestate">Verbunden</div>
@@ -435,7 +444,17 @@ function route() {
   if (h.startsWith("k/")) return { view: "chapter", id: h.slice(2) };
   return { view: h };
 }
+// Link zur Präsentation liegt geschützt in der Datenbank (nicht im öffentlichen Code)
+const pptUrl = () => { const u = S("config.pptUrl"); return typeof u === "string" && /^https:\/\/[a-z0-9-]+\.sharepoint\.com\//i.test(u) ? u : ""; };
+function pptButton(big) {
+  const u = pptUrl(); if (!u) return null;
+  return el("a", { class: "ppt" + (big ? " big" : ""), href: u, target: "_blank", rel: "noopener" },
+    el("span", { class: "ppt-ico" }, "P"),
+    el("span", {}, el("b", {}, "Präsentation öffnen"), el("small", {}, "KTA · PowerPoint (OneDrive)")),
+    el("span", { class: "ppt-arrow" }, "↗"));
+}
 function renderNav() {
+  const ps = document.getElementById("pptSide"); ps.innerHTML = ""; const pb = pptButton(false); if (pb) ps.append(pb);
   const r = route();
   const nav = document.getElementById("nav");
   nav.innerHTML = "";
@@ -478,6 +497,7 @@ function viewDashboard(m) {
   m.append(el("div", { class: "company" },
     el("div", {}, el("span", { class: "eyebrow" }, "Unser Unternehmen"), el("div", { class: "cname serif" }, COMPANY.name), el("div", { class: "ctag" }, COMPANY.tagline)),
     ...COMPANY.facts.map(([k, v]) => el("div", { class: "cfact" }, el("b", {}, v), el("span", {}, k)))));
+  const big = pptButton(true); if (big) m.append(big);
 
   m.append(el("div", { class: "kpis" },
     el("div", { class: "card dark kpi" },
