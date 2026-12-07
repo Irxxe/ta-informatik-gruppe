@@ -271,6 +271,11 @@
   .wue .todo select.who { max-width: 120px; }
   .tfilter input[type=date] { padding: 5px 8px; font-size: 13px; }
   .tfilter .late { color: #a0563f; font-weight: 600; }
+  .ynrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--beige); border-radius: 10px; padding: 9px 12px; margin: 12px 0 2px; font-size: 14px; }
+  .yn { display: inline-flex; border: 1.5px solid var(--beige-3); border-radius: 99px; overflow: hidden; }
+  .yn button { font: inherit; font-size: 13px; border: 0; background: #fff; padding: 5px 14px; cursor: pointer; color: var(--muted); }
+  .yn button.on[data-v="1"] { background: var(--ok); color: #fff; font-weight: 600; }
+  .yn button.on[data-v="0"] { background: var(--black); color: var(--beige); font-weight: 600; }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -539,9 +544,8 @@ const WUE_STEPS = [
   { id: "i5", text: "Quellen angegeben", hint: "Unterrichtsfolien, Literatur, Fallstudie" },
   { id: "i6", text: "Formvorgaben eingehalten", hint: "ca. 1 Folie, SIB-Leitfaden (v. a. Schriftgrösse), Name auf der Folie" },
   { sec: "Ablauf" },
-  { id: "s1", text: "Entwurf fertig" },
+  { id: "s1", text: "Würdigung geschrieben", hint: "Direkt in der gemeinsamen Dokumentation (PPT), eigene Folie mit Namen" },
   { id: "s2", text: "Gegengelesen", reviewer: true },
-  { id: "submitted", text: "Final an die Gruppe abgegeben", hint: "Text unten einfügen oder Link angeben", legacy: true },
 ];
 const wueKey = (name, st) => st.legacy ? `p.${name}.${st.id}` : `p.${name}.c.${st.id}`;
 const WUE_ITEMS = WUE_STEPS.filter(x => x.id);
@@ -582,8 +586,7 @@ const TODO_GROUPS = [
     { id: "r3", text: "Auftrag gelesen" },
   ]},
   { title: "Vorbereitung Upload", abgabe: true, items: [
-    { id: "t2", text: "Alle 5 Würdigungen sind abgegeben", hint: "Stand siehe Seite «Kritische Würdigungen»" },
-    { id: "t3", text: "Alle Würdigungen mit Namen an die KTA angehängt" },
+    { id: "t2", text: "Alle 5 Würdigungen stehen in der Dokumentation", hint: "Stand siehe Seite «Kritische Würdigungen»" },
     { id: "t5", text: "Gruppennummer auf den Folien eingesetzt", hint: "«Gruppe x» ersetzen" },
     { id: "t6", text: "Ausgeblendete und leere Vorlagenfolien gelöscht" },
     { id: "t7", text: "Beide Dateien als PDF exportiert und kontrolliert" },
@@ -801,7 +804,7 @@ function renderNav() {
   for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
   nav.append(el("div", { class: "navlbl" }, "Abgabe · 11.5.2027"));
   const at = groupsFor(true).flatMap(g => g.items), atd = at.filter(isDone).length;
-  nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.submitted`)).length}/${MEMBERS.length}`)));
+  nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.inKta`)).length}/${MEMBERS.length}`)));
   nav.append(link("abgabe", el("span", { class: "ico" }, "⇪"), el("span", { class: "t" }, "Upload & finale PDFs"), cnt(`${atd}/${at.length}`)));
   nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertung"), cnt("/27")));
 }
@@ -827,7 +830,7 @@ function viewDashboard(m) {
   CHAPTERS.forEach(c => counts[chStatus(c)]++);
   const score = (counts["Fertig"] + counts["Review"] * 0.75 + counts["In Arbeit"] * 0.4) / CHAPTERS.length;
   const td = ALL_TODOS.filter(isDone).length;
-  const members = MEMBERS.map(name => ({ name, sub: S(`p.${name}.submitted`) }));
+  const members = MEMBERS.map(name => ({ name, sub: S(`p.${name}.inKta`) }));
   const subCount = members.filter(m => m.sub).length;
 
   m.append(...header("Übersicht · Fallstudie " + COMPANY.name, "Wo wir stehen", "Wir sind die IT-Leitung der Scooty GmbH: IT neu definieren, integrierte ERP-Lösung inkl. CRM, und dem Verwaltungsrat präsentieren."));
@@ -897,7 +900,7 @@ function viewDashboard(m) {
     const rsel = MEMBERS.includes(p) ? field(el("select", { class: "role", title: "Rolle in der Fallstudie (optional)" },
       el("option", { value: "" }, "Rolle (optional)"), ...ROLES.map(r => el("option", { value: r }, r))), `role.${p}`) : null;
     people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p),
-      el("span", {}, (cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema") + (MEMBERS.includes(p) ? (S(`p.${p}.submitted`) ? " · Würdigung ✓" : "") : "")),
+      el("span", {}, (cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema") + (MEMBERS.includes(p) ? (S(`p.${p}.inKta`) ? " · Würdigung in Doku ✓" : "") : "")),
       MEMBERS.includes(p) ? (st => el("a", { href: "#todos", style: "font-size:12px;color:var(--muted)", onclick: () => { TASK_FILTER = p; } }, st.total ? `Aufgaben: ${st.open} offen · ${st.done} erledigt` : "Noch keine Aufgaben zugeteilt"))(personStats(p)) : null, rsel)); });
 
   // Würdigungen
@@ -991,7 +994,7 @@ function viewAbgabe(m) {
   m.append(ablageCard());
   todoCols(m, true);
   m.append(el("a", { class: "card", href: "#wuerdigungen", style: "display:block;text-decoration:none;color:inherit;margin-top:16px" }, el("b", {}, "Kritische Würdigungen →"),
-    el("small", { style: "display:block;color:var(--muted)" }, `${MEMBERS.filter(n => S(`p.${n}.submitted`)).length} von ${MEMBERS.length} abgegeben. Alle fünf gehören in die KTA.`)));
+    el("small", { style: "display:block;color:var(--muted)" }, `${MEMBERS.filter(n => S(`p.${n}.inKta`)).length} von ${MEMBERS.length} stehen in der Dokumentation (PPT).`)));
 }
 function todoCols(m, abg) {
   const cols = el("div", { class: "todo-cols" });
@@ -1020,22 +1023,22 @@ function updateTodoBits() {
   });
 }
 
+function jaNein(key, onChange) {
+  const box = el("div", { class: "yn" });
+  const paint = () => { const v = !!S(key); box.querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.v === "1") === v)); };
+  [["1", "Ja"], ["0", "Nein"]].forEach(([v, l]) => box.append(el("button", { type: "button", "data-v": v, onclick: () => { setVal(key, v === "1"); paint(); onChange && onChange(); } }, l)));
+  box.dataset.yn = key; box.paint = paint; paint(); return box;
+}
 function viewAppraisals(m) {
-  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre eigene Würdigung und hakt ihre Checkliste selbst ab. Am Schluss kommen alle fünf Würdigungen mit Namen in die KTA (Dokumentation). Alle dürfen dasselbe Gesamtdokument hochladen."));
+  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre Würdigung selbst direkt in die gemeinsame Dokumentation (PPT), auf eine eigene Folie mit Namen. Die Dokumentation wird dann als Ganzes abgegeben. Hier hakt jede Person ihre Checkliste ab."));
   m.append(kritBox([9]));
-  // Frist + Übersicht
-  const due = S("wue.due"), dn = due ? daysUntil(due) : null;
-  const tbl = el("table", { class: "tbl wue-tbl" }, el("tr", {}, el("th", {}, ""), el("th", {}, "Inhalt"), el("th", {}, "Entwurf"), el("th", {}, "Gegengelesen"), el("th", {}, "Abgegeben"), el("th", {}, "In KTA")));
+  const tbl = el("table", { class: "tbl wue-tbl" }, el("tr", {}, el("th", {}, ""), el("th", {}, "Inhalt"), el("th", {}, "Geschrieben"), el("th", {}, "Gegengelesen"), el("th", {}, "In der Doku (PPT)")));
   const mark = v => el("td", { class: v ? "y" : "n" }, v ? "✓" : "○");
   MEMBERS.forEach(n => { const inh = WUE_ITEMS.filter(x => x.id.startsWith("i")), di = inh.filter(x => S(wueKey(n, x))).length;
     tbl.append(el("tr", {}, el("td", {}, el("a", { href: "#w-" + n, onclick: e => { e.preventDefault(); document.getElementById("w-" + n)?.scrollIntoView({ behavior: "smooth" }); } }, el("span", { class: "av", style: `background:${MCOLOR[n]}` }, n.slice(0, 2)), " " + n)),
-      el("td", { class: di === inh.length ? "y" : "" }, `${di}/${inh.length}`), mark(S(`p.${n}.c.s1`)), mark(S(`p.${n}.c.s2`)), mark(S(`p.${n}.submitted`)), mark(S(`p.${n}.inKta`)))); });
-  m.append(el("div", { class: "card", style: "margin-bottom:16px" },
-    el("div", { class: "card-head" }, el("h3", {}, "Stand der Gruppe"),
-      el("label", { class: "tfilter" }, "Frist für die Abgabe an die Gruppe:", field(el("input", { type: "date" }), "wue.due"),
-        due ? el("span", { class: dn < 0 ? "late" : "" }, dn < 0 ? `${-dn} T. überfällig` : dn === 0 ? "heute" : `in ${dn} T.`) : null)),
-    tbl, el("p", { class: "src", style: "margin:10px 0 0" }, "«In KTA» hakt ab, wer die Dokumentation zusammenstellt.")));
-  // pro Person
+      el("td", { class: di === inh.length ? "y" : "" }, `${di}/${inh.length}`), mark(S(`p.${n}.c.s1`)), mark(S(`p.${n}.c.s2`)),
+      el("td", { class: S(`p.${n}.inKta`) ? "y" : "n" }, S(`p.${n}.inKta`) ? "Ja" : "Nein"))); });
+  m.append(el("div", { class: "card", style: "margin-bottom:16px" }, el("h3", {}, "Stand der Gruppe"), tbl));
   const g = el("div", { class: "apr-grid" });
   MEMBERS.forEach(name => {
     const k = `p.${name}`;
@@ -1043,24 +1046,21 @@ function viewAppraisals(m) {
     const upd = () => { const d = WUE_ITEMS.filter(x => S(wueKey(name, x))).length; bar.style.width = `${d / WUE_ITEMS.length * 100}%`; cnt.textContent = `${d}/${WUE_ITEMS.length}`; };
     const card = el("div", { class: "card wue", id: "w-" + name },
       el("div", { class: "card-head" }, el("div", { class: "serif", style: "font-size:22px" }, el("span", { class: "av", style: `background:${MCOLOR[name]};vertical-align:middle;margin-right:8px` }, name.slice(0, 2)), name), cnt),
-      el("div", { class: "bar" }, bar));
+      el("div", { class: "bar" }, bar),
+      el("div", { class: "ynrow" }, el("b", {}, "In der Dokumentation (PPT)?"), jaNein(`${k}.inKta`, () => { renderNav(); })));
     WUE_STEPS.forEach(st => {
       if (st.sec) { card.append(el("div", { class: "eyebrow", style: "margin:12px 0 0" }, st.sec)); return; }
       const cb = field(el("input", { type: "checkbox" }), wueKey(name, st));
       const row = el("label", { class: "todo" }, cb, el("div", { class: "t" }, el("span", {}, st.text), st.hint ? el("small", {}, st.hint) : null),
         st.reviewer ? memberSelect(`${k}.reviewer`, "von wem?") : null);
       const paint = () => row.classList.toggle("checked", cb.checked);
-      cb.addEventListener("change", () => { paint(); upd(); if (st.legacy) renderNav(); }); paint();
+      cb.addEventListener("change", () => { paint(); upd(); }); paint();
       card.append(row);
     });
-    card.append(el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Theorie-Bezug · Mehrwert · Ausblick …" }), `${k}.text`, 1000));
+    card.append(el("label", { class: "f" }, "Stichworte / Entwurf (optional)"), field(el("textarea", { placeholder: "Erkenntnisse · Theorie-Bezug · Mehrwert · Ausblick …", style: "min-height:70px" }), `${k}.text`, 1000));
     upd(); g.append(card);
   });
   m.append(g);
-  m.append(el("div", { class: "card", style: "margin-top:16px" }, el("h3", {}, "Zusammenstellen (einmal für die Gruppe)"),
-    el("p", { class: "src", style: "margin:0 0 6px" }, "Pro Person abhaken, sobald ihre Würdigung mit Namen in der KTA steht. In die Präsentation kommen die Würdigungen nicht."),
-    ...[["inKta", "In der KTA (Dokumentation)"]].map(([key, lbl]) => el("div", { class: "todo per" }, el("div", { class: "t" }, el("span", {}, lbl)),
-      el("div", { class: "pchecks" }, ...MEMBERS.map(n => el("label", { class: "pcheck" }, field(el("input", { type: "checkbox" }), `p.${n}.${key}`), n)))))));
 }
 
 // ---- Nächstes Treffen ----
@@ -1399,6 +1399,7 @@ function softRefresh() {
   document.querySelectorAll("[data-chips]").forEach(b => b.paint && b.paint());
   if (!EDIT_NOTE.size) document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint());
   paintTasks();
+  document.querySelectorAll("[data-yn]").forEach(b => b.paint && b.paint());
   if (["todos", "abgabe"].includes(r.view)) updateTodoBits();
 }
 
