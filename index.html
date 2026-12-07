@@ -379,6 +379,15 @@
   .fs-areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; } .fs-areas ul { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
   .card ul, .card ol { line-height: 1.55; }
   @media (max-width: 900px) { .fs-kpis { grid-template-columns: 1fr 1fr; } .fs-areas { grid-template-columns: 1fr; } }
+  .nbtn.has { color: var(--black); text-decoration: none; font-weight: 600; }
+  .cm-box { background: var(--beige); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+  .cm { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--beige-2); font-size: 13.5px; } .cm .av { width: 24px; height: 24px; font-size: 10px; flex: none; }
+  .cm-body { flex: 1; } .cm-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; } .cm-meta b { color: var(--black); }
+  .cm.editing { align-items: center; } .cm.editing input { flex: 1; padding: 6px 9px; font-size: 13px; }
+  .cm-add { display: flex; gap: 8px; margin-top: 8px; } .cm-add input { flex: 1; padding: 6px 10px; font-size: 13px; } .cm-add select { width: 110px; padding: 5px 8px; font-size: 12.5px; }
+  .cm-add .btn, .cm .btn { padding: 6px 12px; font-size: 13px; }
+  .cm-who.need { border-color: #a0563f; box-shadow: 0 0 0 2px #f1d5cc; }
+  @media (max-width: 700px) { .cm-add { flex-wrap: wrap; } .cm-add input { flex-basis: 100%; } }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -1013,38 +1022,66 @@ function viewDashboard(m) {
 
 const TSTAT = [["", "Offen"], ["arbeit", "In Arbeit"], ["ppt", "In PPT ✓"]];
 const NOTE_OPEN = new Set();
+const CM_OPEN = new Set(), CM_EDIT = new Set();
+const comments = b => Object.entries(STATE).filter(([k, v]) => k.startsWith(`cm.${b}.`) && v && typeof v === "object" && v.text)
+  .map(([k, v]) => ({ key: k, ...v })).sort((x, y) => (x.ts || 0) - (y.ts || 0));
+function setMe(n) { ME = n; localStorage.setItem("ta_me", ME); const ms = document.querySelector("#meBox select"); if (ms) ms.value = ME; }
 function statusRow(b, text, hint) {
   const t = { done: b, who: b + ".who", by: b + ".by", text };
   const st = () => S(b + ".st") || (S(b) ? "ppt" : "");
   const sel = el("select", { class: "assign", title: "Wer macht das?" }, el("option", { value: "" }, "Wer?"), el("option", { value: "Alle" }, "Alle"), ...MEMBERS.map(n => el("option", { value: n }, n)));
   sel.dataset.key = t.who;
   const seg = el("div", { class: "tseg" });
-  const noteBtn = el("button", { type: "button", class: "lnk nbtn" });
-  const noteInp = el("input", { type: "text", class: "tnote", placeholder: "Kurze Notiz, z. B. Folie 7, Link, was noch fehlt …" });
-  noteInp.dataset.key = b + ".note";
+  const cmBtn = el("button", { type: "button", class: "lnk nbtn" });
   const txt = el("div", { class: "t" }, el("span", {}, text), hint ? el("small", {}, hint) : null);
   const meta = el("small", { class: "tmeta" });
-  const row = el("div", { class: "trow" }, el("div", { class: "trow-main" }, txt, el("div", { class: "trow-ctl" }, seg, sel)), meta, noteInp);
+  // Kommentar-Bereich (Eingabe bleibt bestehen, nur die Liste wird neu gezeichnet)
+  const cmList = el("div", { class: "cm-list" });
+  const cmWho = el("select", { class: "cm-who" }, el("option", { value: "" }, "Ich bin …"), ...MEMBERS.map(n => el("option", { value: n }, n)));
+  cmWho.addEventListener("change", () => setMe(cmWho.value));
+  const cmInp = el("input", { type: "text", placeholder: "Kommentar schreiben, z. B. Folie 7 fertig, Quelle fehlt …" });
+  const send = () => { const text = cmInp.value.trim(); if (!text) { cmInp.focus(); return; }
+    if (!cmWho.value) { cmWho.focus(); cmWho.classList.add("need"); return; }
+    setVal(`cm.${b}.` + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), { who: cmWho.value, text, ts: Date.now() });
+    cmInp.value = ""; row.paint(true); };
+  cmInp.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  const cmBox = el("div", { class: "cm-box" }, cmList, el("div", { class: "cm-add" }, cmWho, cmInp, el("button", { type: "button", class: "btn primary", onclick: send }, "Senden")));
+  const row = el("div", { class: "trow" }, el("div", { class: "trow-main" }, txt, el("div", { class: "trow-ctl" }, seg, sel)), meta, cmBox);
   row.dataset.task = "1";
   TSTAT.forEach(([v, l]) => seg.append(el("button", { type: "button", "data-v": v, onclick: () => {
     setVal(b + ".st", v); const done = v === "ppt";
     if (done !== !!S(b)) { setVal(b, done); setVal(b + ".by", done ? { who: ME || (MEMBERS.includes(S(t.who)) ? S(t.who) : ""), at: Date.now() } : null); }
     row.paint(); row.closest(".arbeit")?.paint?.(); afterChange(); } }, l)));
-  noteBtn.addEventListener("click", () => { NOTE_OPEN.has(b) ? NOTE_OPEN.delete(b) : NOTE_OPEN.add(b); row.paint(); if (NOTE_OPEN.has(b)) noteInp.focus(); });
-  noteInp.addEventListener("input", () => setVal(b + ".note", noteInp.value, 700));
+  cmBtn.addEventListener("click", () => { CM_OPEN.has(b) ? CM_OPEN.delete(b) : CM_OPEN.add(b); row.paint(); if (CM_OPEN.has(b)) cmInp.focus(); });
   sel.addEventListener("change", () => { setVal(t.who, sel.value); row.paint(); afterChange(); });
-  row.paint = () => {
-    const v = st(), w = S(t.who) || "", note = S(b + ".note") || "", by = S(t.by);
+  const cmItem = c => {
+    if (CM_EDIT.has(c.key)) {
+      const inp = el("input", { type: "text" }); inp.value = c.text;
+      const save = () => { const v = inp.value.trim(); if (v) setVal(c.key, { ...STATE[c.key], text: v, edited: Date.now() }); CM_EDIT.delete(c.key); row.paint(true); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") save(); if (e.key === "Escape") { CM_EDIT.delete(c.key); row.paint(true); } });
+      setTimeout(() => inp.focus(), 0);
+      return el("div", { class: "cm editing" }, inp, el("button", { type: "button", class: "btn primary", onclick: save }, "Speichern"), el("button", { type: "button", class: "lnk", onclick: () => { CM_EDIT.delete(c.key); row.paint(true); } }, "Abbrechen"));
+    }
+    return el("div", { class: "cm" },
+      el("span", { class: "av", style: `background:${MCOLOR[c.who] || "#999"}` }, (c.who || "?").slice(0, 2)),
+      el("div", { class: "cm-body" },
+        el("div", { class: "cm-meta" }, el("b", {}, c.who || "?"), " · " + new Date(c.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short" }) + (c.edited ? " · bearbeitet" : ""),
+          el("button", { type: "button", class: "lnk", onclick: () => { CM_EDIT.add(c.key); row.paint(true); } }, "Bearbeiten"),
+          el("button", { type: "button", class: "lnk", onclick: () => { if (confirm("Kommentar löschen?")) { setVal(c.key, null); row.paint(true); } } }, "Löschen")),
+        el("div", {}, c.text)));
+  };
+  row.paint = (force) => {
+    const v = st(), w = S(t.who) || "", by = S(t.by), cms = comments(b), open = CM_OPEN.has(b);
     seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === v));
     row.classList.toggle("checked", v === "ppt"); row.classList.toggle("prog", v === "arbeit");
     if (document.activeElement !== sel) sel.value = w;
     sel.className = "assign" + (w ? "" : " none"); sel.style.borderColor = MCOLOR[w] || ""; sel.style.color = MCOLOR[w] || "";
-    if (document.activeElement !== noteInp) noteInp.value = note;
-    const showNote = NOTE_OPEN.has(b) || !!note;
-    noteInp.style.display = showNote ? "" : "none";
-    noteBtn.textContent = showNote ? "" : "+ Notiz";
-    meta.innerHTML = ""; if (v === "ppt" && by && by.who) meta.append("✓ " + by.who + (by.at ? ", " + shortDate(by.at) : ""));
-    if (!showNote) meta.append(noteBtn);
+    meta.innerHTML = ""; if (v === "ppt" && by && by.who) meta.append(el("span", {}, "✓ " + by.who + (by.at ? ", " + shortDate(by.at) : "")));
+    cmBtn.textContent = cms.length ? `💬 ${cms.length}` + (open ? " ▴" : "") : (open ? "💬 schliessen" : "💬 Kommentar");
+    cmBtn.classList.toggle("has", !!cms.length); meta.append(cmBtn);
+    cmBox.style.display = open ? "" : "none";
+    if (open && (force || !cmList.contains(document.activeElement))) { cmList.innerHTML = ""; cms.forEach(c => cmList.append(cmItem(c))); }
+    if (document.activeElement !== cmWho) { cmWho.value = ME; cmWho.classList.remove("need"); }
     row.classList.toggle("hidden-f", !!TASK_FILTER && !(TASK_FILTER === "_open" ? v !== "ppt" : taskFor(t, TASK_FILTER)));
   };
   row.paint();
