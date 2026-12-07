@@ -339,6 +339,18 @@
   .fold .src { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .fold ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; } .fold textarea { width: 100%; box-sizing: border-box; }
   @media (max-width: 760px) { .chmeta { grid-template-columns: 1fr; } .trow-main { flex-direction: column; gap: 8px; } }
+  .chtop { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: stretch; }
+  .chtop .req-box, .chtop .chmeta { margin: 0; }
+  .chtop .chmeta { grid-template-columns: 1fr; gap: 16px; align-content: start; }
+  .chmeta2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .req-txt { font-size: 16px; line-height: 1.45; }
+  .req-tipps { margin-top: 12px; border-top: 1px solid #3a3631; padding-top: 10px; }
+  .req-tipps summary { cursor: pointer; color: var(--gold); font-weight: 600; font-size: 13px; list-style: none; }
+  .req-tipps summary::-webkit-details-marker { display: none; } .req-tipps summary::before { content: "▸ "; } .req-tipps[open] summary::before { content: "▾ "; }
+  .req-tipps ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; color: #efe6d6; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+  .grid2 > .fold, .grid2 > .card { margin-bottom: 0; } .grid2 > div > .fold { margin-bottom: 10px; }
+  @media (max-width: 900px) { .chtop, .grid2 { grid-template-columns: 1fr; } }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -1080,34 +1092,33 @@ function viewChapter(m, id) {
   const c = CHAPTERS[i];
   m.append(...header(`Kapitel ${c.num}`, c.title));
   const ks = CH_KRIT[c.id] || [];
-  m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req,
-    ks.length ? el("a", { class: "req-krit", href: "#bewertung" }, "Bewertet in " + ks.map(k => `Kriterium ${k} (${RASTER[k - 1].title})`).join(", ") + " · max. 3 Punkte →") : null));
-  const top = el("div", { class: "foldtop" });
-  ks.filter(k => TIPPS[k]).forEach(k => top.append(fold(`Tipps für 3 Punkte · Kriterium ${k}: ${RASTER[k - 1].title}`, null,
-    el("ul", {}, ...TIPPS[k].map(x => el("li", {}, x))), el("a", { class: "src", href: "#bewertung", style: "display:block" }, "Ganzes Raster auf der Seite Bewertung →"))));
-  const th = THEORIE[c.id];
-  if (th) top.append(fold(`Theorie aus dem Unterricht (${th.blocks})`, null, el("ul", {}, ...th.items.map(x => el("li", {}, x))),
-    el("div", { class: "src" }, "Quelle: SIB-Folien Wirtschaftsinformatik. Modelle in der Doku beim Namen nennen.")));
-  if (c.scooty) top.append(fold("Bezug zur Fallstudie Scooty GmbH", null, el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
-  m.append(top);
+  const req = el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), el("div", { class: "req-txt" }, c.req),
+    ks.length ? el("a", { class: "req-krit", href: "#bewertung" }, "Bewertet in " + ks.map(k => `Kriterium ${k} (${RASTER[k - 1].title})`).join(", ") + " · max. 3 Punkte →") : null);
+  ks.filter(k => TIPPS[k]).forEach(k => req.append(el("details", { class: "req-tipps" }, el("summary", {}, `Tipps für 3 Punkte${ks.length > 1 ? " · Kriterium " + k : ""}`),
+    el("ul", {}, ...TIPPS[k].map(x => el("li", {}, x))))));
   const sel = el("select"); STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
-  m.append(el("div", { class: "card chmeta" },
+  const meta = el("div", { class: "card chmeta" },
     el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Verantwortlich"), chipField(`${c.id}.who`)),
-    el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Status Kapitel"), field(sel, `${c.id}.status`)),
-    el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Fertig bis"), field(el("input", { type: "date" }), `${c.id}.due`))));
+    el("div", { class: "chmeta2" },
+      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Status"), field(sel, `${c.id}.status`)),
+      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Fertig bis"), field(el("input", { type: "date" }), `${c.id}.due`))));
+  m.append(el("div", { class: "chtop" }, req, meta));
+  const th = THEORIE[c.id];
+  const g1 = el("div", { class: "grid2" });
+  if (th) g1.append(fold(`Theorie aus dem Unterricht (${th.blocks})`, null, el("ul", {}, ...th.items.map(x => el("li", {}, x))),
+    el("div", { class: "src" }, "Quelle: SIB-Folien Wirtschaftsinformatik. Modelle in der Doku beim Namen nennen.")));
+  if (c.scooty) g1.append(fold("Bezug zur Fallstudie Scooty GmbH", null, el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
+  if (g1.children.length) m.append(g1);
   if (ARBEIT[c.id]) m.append(arbeitCard(c.id, ARBEIT[c.id]));
-  m.append(topicQuestionsCard(c.id));
-  // Eingeklappt: Unterlagen
   const bl = chapterBlocks(c.id);
   const match = n => n.topic === c.id || (bl.length && bl.includes(n.block));
   const nn = notes().filter(match).length;
-  m.append(el("div", { class: "eyebrow", style: "margin:22px 0 8px" }, "Unterlagen zum Thema · zum Aufklappen"));
-  m.append(fold(`Unterrichtsnotizen${bl.length ? " (" + bl.join(", ") + ")" : ""}`, nn,
-    el("p", { class: "src", style: "margin:0 0 8px" }, "Notizen zu diesem Thema und alle Notizen aus " + (bl.length ? bl.join(" und ") : "diesem Thema") + "."),
-    notesList(() => match, true), el("div", { class: "eyebrow", style: "margin:14px 0 6px" }, "Neue Notiz"), noteForm(c.id)));
-  const fn = S(`${c.id}.notes`);
-  const fd = fold("Freie Notizen & Links", fn ? "✎" : null, field(el("textarea", { placeholder: "Links zu Folien, Ideen, Absprachen …", style: "min-height:140px" }), `${c.id}.notes`, 900));
-  m.append(fd);
+  const right = el("div", {},
+    fold(`Unterrichtsnotizen${bl.length ? " (" + bl.join(", ") + ")" : ""}`, nn,
+      el("p", { class: "src", style: "margin:0 0 8px" }, "Notizen zu diesem Thema und alle Notizen aus " + (bl.length ? bl.join(" und ") : "diesem Thema") + "."),
+      notesList(() => match, true), el("div", { class: "eyebrow", style: "margin:14px 0 6px" }, "Neue Notiz"), noteForm(c.id)),
+    fold("Freie Notizen & Links", S(`${c.id}.notes`) ? "✎" : null, field(el("textarea", { placeholder: "Links zu Folien, Ideen, Absprachen …", style: "min-height:140px" }), `${c.id}.notes`, 900)));
+  m.append(el("div", { class: "grid2" }, topicQuestionsCard(c.id), right));
   const prev = CHAPTERS[i - 1], next = CHAPTERS[i + 1];
   m.append(el("div", { class: "pager" },
     prev ? el("a", { class: "btn", href: "#k/" + prev.id }, "← " + prev.title) : el("span"),
