@@ -554,7 +554,7 @@ const TODO_GROUPS = [
     { id: "r2", text: "Bewertungsraster gelesen" },
     { id: "r3", text: "Auftrag gelesen" },
   ]},
-  { title: "Vorbereitung Upload", items: [
+  { title: "Vorbereitung Upload", abgabe: true, items: [
     { id: "t1", text: "Eigene kritische Würdigung geschrieben", hint: "Alle" },
     { id: "t2", text: "Würdigungen aller Gruppenmitglieder gesammelt", hint: "Frist in der Gruppe abmachen" },
     { id: "t3", text: "Alle Würdigungen mit Namen an die KTA angehängt" },
@@ -564,7 +564,7 @@ const TODO_GROUPS = [
     { id: "t7", text: "Beide Dateien als PDF exportiert und kontrolliert" },
     { id: "t8", text: "Dateien eindeutig benannt" },
   ]},
-  { title: "Upload StudyHub · bis 11.5.2027", items: [
+  { title: "Upload StudyHub · bis 11.5.2027", abgabe: true, items: [
     { id: "u1", text: "KTA hochgeladen", hint: "Jede Person selbst" },
     { id: "u2", text: "Präsentation hochgeladen", hint: "Jede Person selbst" },
     { id: "u3", text: "Upload geprüft", hint: "Jede Person selbst" },
@@ -572,6 +572,7 @@ const TODO_GROUPS = [
 ];
 TODO_GROUPS.forEach(g => g.items.forEach(t => t.per = !!g.perPerson));
 const ALL_TODOS = TODO_GROUPS.flatMap(g => g.items);
+const groupsFor = abg => TODO_GROUPS.filter(g => !!g.abgabe === abg);
 const isDone = t => t.per ? MEMBERS.every(n => S(`${t.id}.${n}`)) : !!S(`${t.id}.done`);
 
 // ---- Aufgaben: wer macht was, wer hat es erledigt ----
@@ -580,7 +581,7 @@ let ME = localStorage.getItem("ta_me") || "";
 let TASK_FILTER = "";
 function allTasks() {
   const list = [];
-  TODO_GROUPS.forEach(g => { if (g.perPerson) return; g.items.forEach(t => list.push({ done: `${t.id}.done`, who: `${t.id}.who`, by: `${t.id}.by`, text: t.text, hint: t.hint, where: g.title.split(" · ")[0], href: "#todos" })); });
+  TODO_GROUPS.forEach(g => { if (g.perPerson) return; g.items.forEach(t => list.push({ done: `${t.id}.done`, who: `${t.id}.who`, by: `${t.id}.by`, text: t.text, hint: t.hint, where: g.title.split(" · ")[0], href: g.abgabe ? "#abgabe" : "#todos" })); });
   CHAPTERS.forEach(c => (ARBEIT[c.id]?.items || []).forEach(([k, text, hint]) => { const b = `${c.id}.chk.${k}`; list.push({ done: b, who: b + ".who", by: b + ".by", text, hint, where: `${c.num} ${c.title}`, href: "#k/" + c.id }); }));
   ARBEIT_WUERDIGUNG.items.forEach(([k, text, hint]) => { const b = `wuerdigung.chk.${k}`; list.push({ done: b, who: b + ".who", by: b + ".by", text, hint, where: "Kritische Würdigung", href: "#wuerdigungen" }); });
   return list;
@@ -621,7 +622,7 @@ const paintTasks = () => document.querySelectorAll("[data-task]").forEach(r => r
 function taskFilterSel() {
   const f = el("select", {}, el("option", { value: "" }, "Alle Aufgaben"), el("option", { value: "_open" }, "Nur offene"), ...MEMBERS.map(n => el("option", { value: n }, n === ME ? `Meine (${n})` : `Nur ${n}`)));
   f.value = TASK_FILTER; f.dataset.tfilter = "1";
-  f.addEventListener("change", () => { TASK_FILTER = f.value; document.querySelectorAll("[data-tfilter]").forEach(x => x.value = TASK_FILTER); paintTasks(); if (route().view === "todos") { const y = scrollY; render(); scrollTo(0, y); } });
+  f.addEventListener("change", () => { TASK_FILTER = f.value; document.querySelectorAll("[data-tfilter]").forEach(x => x.value = TASK_FILTER); paintTasks(); if (["todos", "abgabe"].includes(route().view)) { const y = scrollY; render(); scrollTo(0, y); } });
   return el("label", { class: "tfilter" }, "Anzeigen:", f);
 }
 function peopleTasksCard() {
@@ -719,7 +720,7 @@ function memberSelect(key, emptyLabel, extra = []) {
   const v = S(key); if (v && ![...extra, ...MEMBERS].includes(v)) s2.append(el("option", { value: v }, v));
   return field(s2, key);
 }
-function afterChange() { if (route().view === "todos") updateTodoBits(); }
+function afterChange() { if (["todos", "abgabe"].includes(route().view)) updateTodoBits(); }
 const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" });
 const daysUntil = d => Math.ceil((new Date(d + "T23:59:59") - new Date()) / 86400000);
 
@@ -748,24 +749,21 @@ function renderNav() {
   const nav = document.getElementById("nav");
   nav.innerHTML = "";
   const link = (hash, ...kids) => el("a", { href: "#" + hash, class: (location.hash.slice(1) || "dashboard") === hash ? "active" : "" }, ...kids);
+  const cnt = t => el("span", { class: "n", style: "width:auto" }, t);
   nav.append(link("dashboard", el("span", { class: "ico" }, "◐"), el("span", { class: "t" }, "Dashboard")));
+  const gt = groupsFor(false).flatMap(g => g.items), gtd = gt.filter(isDone).length;
+  const myOpen = ME ? personStats(ME).open : 0;
+  nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), cnt(ME ? `${myOpen} offen` : `${gtd}/${gt.length}`)));
+  nav.append(link("fragen", el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), cnt(String(questions().filter(q => !q.done).length))));
+  nav.append(link("notizen", el("span", { class: "ico" }, "✐"), el("span", { class: "t" }, "Unterrichtsnotizen"), cnt(String(notes().length))));
+  nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
   nav.append(el("div", { class: "navlbl" }, "Themen"));
   for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
-  nav.append(el("div", { class: "navlbl" }, "Abgabe"));
-  const td = ALL_TODOS.filter(isDone).length;
-  nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), el("span", { class: "n", style: "width:auto" }, `${td}/${ALL_TODOS.length}`)));
-  nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen")));
-  const fu = finalUrl();
-  nav.append(fu ? el("a", { href: fu, target: "_blank", rel: "noopener" }, el("span", { class: "ico" }, "▤"), el("span", { class: "t" }, "Ablage finale PDFs"), el("span", { class: "n", style: "width:auto" }, "↗"))
-               : el("a", { href: "#todos" }, el("span", { class: "ico" }, "▤"), el("span", { class: "t" }, "Ablage finale PDFs")));
-  nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertung"), el("span", { class: "n", style: "width:auto" }, "/27")));
-  nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
-  const oq = questions().filter(q => !q.done).length;
-  const qa = el("a", { href: "#fragen", class: location.hash === "#fragen" ? "active" : "" },
-    el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), el("span", { class: "n", style: "width:auto" }, String(oq)));
-  nav.insertBefore(qa, nav.children[1]);
-  const nn = notes().length;
-  nav.insertBefore(el("a", { href: "#notizen", class: location.hash === "#notizen" ? "active" : "" }, el("span", { class: "ico" }, "✐"), el("span", { class: "t" }, "Unterrichtsnotizen"), el("span", { class: "n", style: "width:auto" }, String(nn))), nav.children[2]);
+  nav.append(el("div", { class: "navlbl" }, "Abgabe · 11.5.2027"));
+  const at = groupsFor(true).flatMap(g => g.items), atd = at.filter(isDone).length;
+  nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.submitted`)).length}/${MEMBERS.length}`)));
+  nav.append(link("abgabe", el("span", { class: "ico" }, "⇪"), el("span", { class: "t" }, "Upload & finale PDFs"), cnt(`${atd}/${at.length}`)));
+  nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertung"), cnt("/27")));
 }
 
 // ---- Views ----
@@ -938,11 +936,26 @@ function viewChapter(m, id) {
 }
 
 function viewTodos(m) {
-  m.append(...header("Abgabe", "To-dos", "Abhaken, was erledigt ist. Den Upload macht jede Person selbst, vor dem Präsentationstag."));
-  m.append(ablageCard());
+  m.append(...header("Gruppe", "To-dos & wer macht was", "Alle Aufgaben der Gruppe: Punkte zuteilen, abhaken, sehen wer was erledigt hat. Die Checklisten pro Kapitel zählen hier mit."));
   m.append(peopleTasksCard());
+  todoCols(m, false);
+  const tl = allTasks(), ul = el("ul", { class: "list" });
+  [...CHAPTERS.filter(c => ARBEIT[c.id]).map(c => ["k/" + c.id, `${c.num} ${c.title}`, `${c.id}.chk.`]), ["wuerdigungen", "Kritische Würdigung", "wuerdigung.chk."]].forEach(([h, name, pre]) => {
+    const ts = tl.filter(t => t.done.startsWith(pre)), d = ts.filter(t => S(t.done)).length, un = ts.filter(t => !S(t.who)).length;
+    ul.append(el("li", {}, el("a", { href: "#" + h }, name), el("span", { class: "muted" }, `${d}/${ts.length} erledigt` + (un ? ` · ${un} ohne Person` : "")))); });
+  m.append(el("div", { class: "card", style: "margin-top:16px" }, el("h3", {}, "Checklisten in den Kapiteln"), ul));
+}
+function viewAbgabe(m) {
+  const d = daysUntil(DEADLINE);
+  m.append(...header("Abgabe", "Upload & finale PDFs", `Upload im StudyHub bis 11.5.2027 (noch ${d} Tage). Jede Person lädt KTA und Präsentation selbst hoch, mit den Würdigungen aller Gruppenmitglieder.`));
+  m.append(ablageCard());
+  todoCols(m, true);
+  m.append(el("a", { class: "card", href: "#wuerdigungen", style: "display:block;text-decoration:none;color:inherit;margin-top:16px" }, el("b", {}, "Kritische Würdigungen →"),
+    el("small", { style: "display:block;color:var(--muted)" }, `${MEMBERS.filter(n => S(`p.${n}.submitted`)).length} von ${MEMBERS.length} abgegeben. Alle fünf gehören in beide Dateien.`)));
+}
+function todoCols(m, abg) {
   const cols = el("div", { class: "todo-cols" });
-  TODO_GROUPS.forEach((g, gi) => {
+  TODO_GROUPS.forEach((g, gi) => { if (!!g.abgabe !== abg) return;
     const card = el("div", { class: "card" }, el("h3", {}, g.title), el("div", { class: "bar" }, el("i", { id: "bar" + gi })));
     g.items.forEach(t => {
       const tx = el("div", { class: "t" }, el("span", {}, t.text), t.hint ? el("small", {}, t.hint) : null);
@@ -1292,6 +1305,7 @@ function render() {
   const r = route();
   if (r.view === "chapter") viewChapter(m, r.id);
   else if (r.view === "todos") viewTodos(m);
+  else if (r.view === "abgabe") viewAbgabe(m);
   else if (r.view === "wuerdigungen") viewAppraisals(m);
   else if (r.view === "infos") viewInfos(m);
   else if (r.view === "bewertung") viewRating(m);
@@ -1318,7 +1332,7 @@ function softRefresh() {
   document.querySelectorAll("[data-chips]").forEach(b => b.paint && b.paint());
   if (!EDIT_NOTE.size) document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint());
   paintTasks();
-  if (r.view === "todos") updateTodoBits();
+  if (["todos", "abgabe"].includes(r.view)) updateTodoBits();
 }
 
 async function refresh() {
