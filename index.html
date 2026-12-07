@@ -407,17 +407,17 @@ const CHAPTERS = [
       "Sourcing: heute 1 Informatiker (Poweruser) + bewährter externer Dienstleister",
       "Innovation: mobile Nutzung aller Daten (Smartphone/Tablet), externes Kanban mit Lieferanten, Beleg-Scanning",
       "Ziele: bessere Führungszahlen (BSC), Lieferbereitschaft, Rationalisierung der Administration"] },
-  { id: "c03a", num: "03", title: "Service-Katalog", req: "8 Services: Bezeichnung, Typ, Mengengerüst, Ausprägungen, Verantwortung, Elemente",
+  { id: "c03a", num: "03", title: "ICT Service-Katalog", req: "8 Services: Bezeichnung, Typ, Mengengerüst, Ausprägungen, Verantwortung, Elemente",
     scooty: ["Ideen für die 8 Services aus den Einführungsprioritäten: Finanzbuchhaltung, Auftragsabwicklung, CRM, PPS, Einkauf/Materialwirtschaft, Lohn/Personal, CAD/Stücklisten, Kostenrechnung (BAB)",
       "Weitere Kandidaten: Arbeitsplatz/Mobile Devices, Lager-App «Materialbewirtschaftung», Webshop/B2B-Schnittstelle",
       "Mengengerüst aus der Fallstudie: 30 MA, ca. 10'000 Einheiten/Jahr, ca. 1'500 Buchungen/Monat, ca. 30 Monatslöhne, Montage-Lose 200–300"] },
   { id: "c03b", num: "03", title: "Digitaler Service", req: "1 Service im Detail: Inhalt, Elemente, Support, Verantwortung",
     scooty: ["Mögliche Kandidaten: B2B-Bestellanbindung (z.B. Galaxus), digitales externes Kanban für Normteile, automatische Zahlungsverarbeitung mit QR-Rechnung, Beleg-Scanning in der Kreditorenbuchhaltung",
       "Problem heute: Lieferantenrechnungen bleiben liegen, Zahlungsfristen in Excel, Preismutationen von Hand"] },
-  { id: "c03c", num: "03", title: "Strategische Applikation", req: "1 App/Suite: Services, Komponenten, Betrieb, Verantwortung",
+  { id: "c03c", num: "03", title: "Strategische Applikationen", req: "1 App/Suite: Services, Komponenten, Betrieb, Verantwortung",
     scooty: ["Naheliegend: die neue ERP-Suite inkl. CRM",
       "Anforderungen: OR/IFRS/MwSt.-konform, QR-Rechnung, Budget- und Vorjahreswerte, mehrstufige Stücklisten (Schnittstelle CAD «CADETT»), mehrere Lagerorte, mobiler Zugriff, integrierte BAB (Voll-/Teilkosten)"] },
-  { id: "c04a", num: "04", title: "Risikoanalyse", req: "5 Risiken: Gefahr, Beschreibung, Wahrscheinlichkeit/Auswirkung, Massnahmen",
+  { id: "c04a", num: "04", title: "ICT Risiko-Analyse", req: "5 Risiken: Gefahr, Beschreibung, Wahrscheinlichkeit/Auswirkung, Massnahmen",
     scooty: ["Ansatzpunkte: Abhängigkeit von 1 Informatiker und dem externen Dienstleister (Know-how)",
       "Fehler durch Medienbrüche und manuelle Eingaben",
       "Risiken des ERP-Einführungsprojekts (Datenmigration, Akzeptanz, Kosten)",
@@ -425,15 +425,20 @@ const CHAPTERS = [
       "Lieferengpässe / Lieferbereitschaft bei hoher Nachfrage"] },
   { id: "c04b", num: "04", title: "Risiko-Matrix", req: "Vor und nach den Massnahmen, mit Begründung",
     scooty: ["Die 5 Risiken aus der Risikoanalyse vor und nach den Massnahmen einordnen"] },
-  { id: "c05", num: "05", title: "Datenschutz", req: "5 Massnahmen: Gefahr, Risiko, Wahrscheinlichkeit/Auswirkung, Massnahme und Effekt, Kosten",
+  { id: "c04c", num: "04", title: "Massnahmenplan", req: "Massnahmen zu den 5 Risiken: was, wer, bis wann, Kosten, Wirkung (vermeiden, vermindern, bewältigen)",
+    scooty: ["Know-how-Risiko: Dokumentation, Stellvertretung für den Informatiker, SLA mit dem externen Dienstleister",
+      "ERP-Einführung: Projektorganisation, Tests, Schulung, schrittweise Einführung nach Prioritäten",
+      "Ransomware/Datenverlust: Backup (offline/extern), MFA, Patch-Management, Sensibilisierung",
+      "Ausfall Produktion: Notfallplan und Wiederanlaufziele aus der Business Impact Analyse"] },
+  { id: "c05", num: "05", title: "ICT Datenschutz", req: "Massnahmenplan mit 5 Massnahmen: Gefahr, Risiko, Wahrscheinlichkeit/Auswirkung, Massnahme und Effekt, Kosten",
     scooty: ["Personal- und Lohndaten (ca. 30 MA), Kundendaten aus B2C/CRM, Daten von Partnern (Galaxus)",
       "Mobile Geräte der GL mit Zugriff auf alle Daten",
       "Berechtigungen: heute nur Lohnprogramme mit differenzierten Passwörtern geregelt",
       "Gesetzlicher Rahmen: Schweizer DSG"] },
-  { id: "c06", num: "06", title: "Infrastruktur", req: "Elemente, Sourcing, Begründung, Schema",
+  { id: "c06", num: "06", title: "ICT Infrastruktur", req: "Elemente, Sourcing, Begründung, Schema",
     scooty: ["Heute: klassische Sterntopologie, 1 Informatiker, externer Dienstleister",
       "Zu berücksichtigen: mobiler Zugriff, ERP (Cloud oder On-Premises), Produktionsanlagen (Komax, Testlinie), Lager, Scanner für Belege"] },
-  { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat",
+  { id: "c07", num: "07", title: "Abschliessende Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat",
     scooty: ["Bezug zu den Zielen der GL herstellen: Abläufe, Führungszahlen, Lieferbereitschaft, Rationalisierung, effizienter IT-Einsatz"] },
 ];
 // Theorie aus dem Unterricht (SIB-Folien Block 1–6), pro Kapitel
@@ -475,6 +480,11 @@ const THEORIE = {
     "Ziel: rote Risiken mit Massnahmen mindestens in Gelb, besser in Grün bringen",
     "A = Auswirkung verringern, B = Eintrittswahrscheinlichkeit verringern",
     "Gleiche Skala wie in der Risikoanalyse verwenden; Matrix vor und nach Massnahmen"] },
+  c04c: { blocks: "Block 5 (+ Block 6)", items: [
+    "Risikobehandlung: vermeiden, vermindern (A = Auswirkung, B = Eintrittswahrscheinlichkeit), überwälzen (z. B. Cyberversicherung), bewältigen",
+    "Wirtschaftlichkeit: Kosten der Massnahme vs. möglicher Schaden",
+    "Risikoüberwachung: Wirksamkeit regelmässig prüfen und anpassen",
+    "BIA liefert Wiederherstellungsziele für Notfallplan und Business Continuity"] },
   c05: { blocks: "Block 6", items: [
     "Datenschutz (Schutz der Persönlichkeit) vs. Datensicherheit (Schutz vor Verlust/Manipulation)",
     "Schutzziele CIA: Vertraulichkeit, Integrität, Verfügbarkeit; weitere nach ISO/IEC 2700x",
@@ -536,12 +546,17 @@ const ARBEIT = {
     ["a", "Skala festlegen (z. B. 1–4 oder 1–5) und erklären; gilt auch für Kapitel 05", "Block 5: 3–10 Stufen"],
     ["b", "5 Risiken auswählen, je mit Gefahren-Zuordnung (Gefahr → Bedrohung → Risiko)", "Block 5 · Scooty: Know-how bei 1 Person, ERP-Einführung, Ransomware, Datenverlust, Ausfall Produktion"],
     ["c", "Pro Risiko EW und AW einschätzen und R = (EW+1)×(AW+1)−1 berechnen", "Block 5 Formel"],
-    ["d", "Massnahmen pro Risiko: vermeiden, vermindern oder bewältigen", "Block 5 Risikobehandlung"],
+    ["d", "Massnahmen pro Risiko kurz nennen (Details im Massnahmenplan)", "Block 5 Risikobehandlung"],
     ["e", "Optional: Business Impact Analyse für den kritischsten Prozess (z. B. Auftragsabwicklung)", "Block 5 BIA"]] },
   c04b: { folien: "ca. 2 KTA-Folien · 1 in der Präsentation", items: [
     ["a", "Matrix vor Massnahmen mit den 5 Risiken (rot/gelb/grün)", "Block 5, Vorlage Folie 26"],
     ["b", "Matrix nach Massnahmen", "Ziel: von Rot mindestens nach Gelb, besser Grün"],
     ["c", "Begründung pro Risiko: wurde die Auswirkung (A) oder die Wahrscheinlichkeit (B) gesenkt?", "Block 5"]] },
+  c04c: { folien: "ca. 1–2 KTA-Folien · 1 in der Präsentation (oft zusammen mit der Matrix)", items: [
+    ["a", "Pro Risiko 1–2 Massnahmen mit Art (vermeiden/vermindern/überwälzen/bewältigen)", "Block 5 Risikobehandlung"],
+    ["b", "Verantwortliche Person, Termin und grobe Kosten je Massnahme", "Vorlage: Massnahmenplan als Unterpunkt von 04"],
+    ["c", "Erwartete Wirkung: welche Matrix-Verschiebung (A oder B) die Massnahme bewirkt", "Verbindung zur Risiko-Matrix nach Massnahmen"],
+    ["d", "Überwachung: wie und wann die Wirkung geprüft wird", "Block 5 Risikoüberwachung · Kriterium 7"]] },
   c05: { folien: "ca. 3–4 KTA-Folien · 1–2 in der Präsentation", items: [
     ["a", "Welche Personendaten hat Scooty? (Kunden, Mitarbeitende, Partner)", "Block 6 DSG · Scooty: CRM/B2C, Lohn, Galaxus"],
     ["b", "5 Datenschutz-Massnahmen, je: Gefahr, Risiko, EW/AW, Massnahme + gewünschter Effekt, Kosten", "Vorlage Folie 27"],
@@ -609,7 +624,7 @@ const RASTER = [
   { k: 9, title: "Kritische Würdigung", q: "Entspricht die kritische Würdigung einer vertieften Reflexion?", ch: "Würdigung",
     l: ["Die kritische Würdigung zeigt nur begrenztes Verständnis und wenig Reflexion. Es fehlen tiefere Einsichten und eine angemessene Analyse der Thematik.", "Die kritische Würdigung weist einige Ansätze zur Reflexion auf, zeigt jedoch Raum für Verbesserungen. Es werden einige wichtige Punkte angesprochen, aber es fehlt noch an einer umfassenden Analyse.", "Die kritische Würdigung zeigt eine solide Reflexion und ein tiefes Verständnis der Thematik. Es werden mehrere relevante Aspekte beleuchtet und kritisch hinterfragt.", "Die kritische Würdigung ist ausgezeichnet und zeigt eine exzellente Reflexion. Sie geht weit über das erwartete Mass hinaus und bietet eine umfassende und tiefgehende Analyse der Thematik."] },
 ];
-const CH_KRIT = { c01: [4], c02: [4], c03a: [5], c03b: [5], c03c: [5], c04a: [7], c04b: [7], c05: [7], c06: [6], c07: [3] };
+const CH_KRIT = { c01: [4], c02: [4], c03a: [5], c03b: [5], c03c: [5], c04a: [7], c04b: [7], c04c: [7], c05: [7], c06: [6], c07: [3] };
 // Tipps für 3 Punkte pro Kriterium (aus 3-Punkte-Text, Unterrichtsmodellen und Fallstudie abgeleitet)
 const TIPPS = {
   1: ["Jede Folie mit Behauptung hat eine Quelle (Fallstudie, SIB-Folien Block 1–6, Peter 2023, ITIL 4, ISO/IEC 27001, DSG)", "Zahlen nur aus der Fallstudie oder belegt verwenden (30 MA, 10'000 Einheiten, 7 Mio. CHF)", "Übernommene Grafiken mit Quelle beschriften", "Fachbegriffe korrekt verwenden (z. B. Housing vs. Hosting, SLA vs. OLA)"],
