@@ -222,6 +222,8 @@
   .note-meta { font-size: 12px; color: var(--muted); }
   .note-meta b { color: var(--ink); }
   .note-text { font-size: 14px; white-space: pre-wrap; margin-top: 3px; }
+  .editing { outline: 2px solid var(--black); outline-offset: 2px; }
+  .editing textarea { width: 100%; margin: 6px 0; }
   .note-actions { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
   .filebtn { font: inherit; font-size: 12px; background: var(--beige-2); border: 0; border-radius: 7px; padding: 4px 9px; cursor: pointer; color: var(--ink); }
   .filebtn:hover { background: var(--beige-3); }
@@ -1021,18 +1023,41 @@ function noteForm(fixedTopic) {
     el("div", { class: "nform-row" }, blockSel, who, topicSel), txt,
     el("div", { class: "nform-row" }, el("label", { class: "filelbl" }, "Datei (optional, max. 5 MB)", file), btn), msg);
 }
+const EDIT_NOTE = new Set();
+const repaintNotes = () => { document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint()); renderNav(); };
+function noteEditForm(n) {
+  const who = el("select", {}, ...MEMBERS.map(m => el("option", { value: m }, m))); who.value = n.who || MEMBERS[0];
+  const blockSel = el("select", { class: "blocksel" }, el("option", { value: "" }, "Block wählen *"), ...BLOCKS.map(b => el("option", { value: b }, b))); blockSel.value = n.block || "";
+  const topicSel = el("select", {}, ...TOPICS.map(([id, t]) => el("option", { value: id }, t))); topicSel.value = n.topic || "allg";
+  const txt = el("textarea", { style: "min-height:80px" }); txt.value = n.text || "";
+  const msg = el("span", { class: "nmsg" });
+  const save = () => {
+    const text = txt.value.trim();
+    if (!blockSel.value) { msg.textContent = "Bitte den Block wählen."; return; }
+    if (!text && !n.file) { msg.textContent = "Text fehlt."; return; }
+    setVal(n.key, { ...STATE[n.key], who: who.value, block: blockSel.value, topic: topicSel.value, text, edited: Date.now() });
+    EDIT_NOTE.delete(n.key); repaintNotes();
+  };
+  return el("div", { class: "note editing" },
+    el("div", { class: "nform-row" }, blockSel, who, topicSel), txt,
+    el("div", { class: "note-actions" },
+      el("button", { type: "button", class: "btn primary", onclick: save }, "Speichern"),
+      el("button", { type: "button", class: "btn", onclick: () => { EDIT_NOTE.delete(n.key); repaintNotes(); } }, "Abbrechen"), msg));
+}
 function noteItem(n, showTopic) {
+  if (EDIT_NOTE.has(n.key)) return noteEditForm(n);
   const date = n.ts ? new Date(n.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" }) : "";
   const item = el("div", { class: "note" },
-    el("div", { class: "note-meta" }, n.block ? el("span", { class: "btag" }, n.block) : null, el("b", {}, n.who || "?"), " · " + date,
+    el("div", { class: "note-meta" }, n.block ? el("span", { class: "btag" }, n.block) : null, el("b", {}, n.who || "?"), " · " + date + (n.edited ? " · bearbeitet" : ""),
       showTopic ? el("a", { class: "qtag", href: n.topic && n.topic !== "allg" ? "#k/" + n.topic : "#notizen", style: "margin-left:6px;text-decoration:none" }, topicName(n.topic)) : null),
     n.text ? el("div", { class: "note-text" }, n.text) : null);
   const actions = el("div", { class: "note-actions" });
   if (n.file) { const b = el("button", { type: "button", class: "filebtn" }, `⇩ ${n.file.name} (${fmtSize(n.file.size)})`); b.addEventListener("click", () => downloadFile(n.file, b)); actions.append(b); }
+  actions.append(el("button", { type: "button", class: "lnk", onclick: () => { EDIT_NOTE.add(n.key); repaintNotes(); } }, "Bearbeiten"));
   actions.append(el("button", { type: "button", class: "lnk", onclick: async () => {
     if (!confirm("Notiz löschen?")) return;
     if (n.file) { try { await rpc("delete_file", { pw: PW, fid: n.file.id }); } catch (e) {} }
-    setVal(n.key, null); document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint()); renderNav(); } }, "Löschen"));
+    setVal(n.key, null); repaintNotes(); } }, "Löschen"));
   item.append(actions);
   return item;
 }
@@ -1105,21 +1130,38 @@ function questionsBlock() {
   wrap.append(cols);
   return wrap;
 }
+const EDIT_Q = new Set();
+function questionEdit(q) {
+  const typeSel = el("select", {}, ...QTYPES.map(([id, l]) => el("option", { value: id }, l))); typeSel.value = q.type;
+  const who = el("select", {}, el("option", { value: "" }, "Von wem?"), ...MEMBERS.map(m => el("option", { value: m }, m))); who.value = q.who || "";
+  const txt = el("textarea", { class: "qinput" }); txt.value = q.text;
+  const ans = el("input", { type: "text", placeholder: "Antwort (optional) …" }); ans.value = q.answer || "";
+  const save = () => { const text = txt.value.trim(); if (!text) { txt.focus(); return; }
+    setVal(q.key, { ...STATE[q.key], type: typeSel.value, who: who.value, text, answer: ans.value.trim(), edited: Date.now() });
+    EDIT_Q.delete(q.key); rerenderQ(); };
+  return el("div", { class: "qitem editing" }, txt,
+    el("div", { class: "qactions" }, typeSel, who), el("div", { class: "qactions" }, ans),
+    el("div", { class: "qactions" },
+      el("button", { type: "button", class: "btn primary", onclick: save }, "Speichern"),
+      el("button", { type: "button", class: "btn", onclick: () => { EDIT_Q.delete(q.key); rerenderQ(); } }, "Abbrechen")));
+}
 function questionItem(q) {
+  if (EDIT_Q.has(q.key)) return questionEdit(q);
   const update = patch => { setVal(q.key, { ...STATE[q.key], ...patch }); rerenderQ(); };
+  const edit = el("button", { type: "button", class: "lnk", onclick: () => { EDIT_Q.add(q.key); rerenderQ(); } }, "Bearbeiten");
   const date = q.ts ? new Date(q.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short" }) : "";
   const item = el("div", { class: "qitem" + (q.done ? " done" : "") },
     el("div", { class: "qtext" }, q.text),
-    el("div", { class: "qmeta" }, [q.who, date].filter(Boolean).join(" · ")));
+    el("div", { class: "qmeta" }, [q.who, date, q.edited ? "bearbeitet" : ""].filter(Boolean).join(" · ")));
   if (q.done) {
     if (q.answer) item.append(el("div", { class: "qanswer" }, el("b", {}, "Antwort: "), q.answer));
     item.append(el("div", { class: "qactions" },
-      el("button", { type: "button", class: "lnk", onclick: () => update({ done: false }) }, "Wieder öffnen")));
+      el("button", { type: "button", class: "lnk", onclick: () => update({ done: false }) }, "Wieder öffnen"), edit));
   } else {
     const ans = el("input", { type: "text", placeholder: "Antwort (optional) …" });
     ans.value = q.answer || "";
     item.append(el("div", { class: "qactions" }, ans,
-      el("button", { type: "button", class: "btn", onclick: () => update({ done: true, answer: ans.value.trim() }) }, "✓ Geklärt"),
+      el("button", { type: "button", class: "btn", onclick: () => update({ done: true, answer: ans.value.trim() }) }, "✓ Geklärt"), edit,
       el("button", { type: "button", class: "lnk", title: "Frage löschen", onclick: () => { if (confirm("Frage löschen?")) { setVal(q.key, null); rerenderQ(); } } }, "Löschen")));
   }
   return item;
@@ -1185,7 +1227,7 @@ function softRefresh() {
     else n.value = v ?? "";
   });
   document.querySelectorAll("[data-chips]").forEach(b => b.paint && b.paint());
-  document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint());
+  if (!EDIT_NOTE.size) document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint());
   if (r.view === "todos") updateTodoBits();
 }
 
