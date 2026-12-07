@@ -118,6 +118,9 @@
 
   .scooty { margin-bottom: 18px; border-left: 4px solid var(--gold); }
   .scooty ul { margin: 0; padding-left: 20px; } .scooty li { margin: 5px 0; }
+  .theorie { margin-bottom: 18px; border-left: 4px solid var(--black); background: var(--beige); }
+  .theorie ul { margin: 0; padding-left: 20px; } .theorie li { margin: 5px 0; }
+  .theorie .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .company { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 1px; background: var(--beige-3); border: 1px solid var(--beige-3); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
   .company > div { background: var(--paper); padding: 16px 18px; }
   .company .cname { font-size: 26px; line-height: 1.1; margin-top: 2px; }
@@ -266,6 +269,63 @@ const CHAPTERS = [
   { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat",
     scooty: ["Bezug zu den Zielen der GL herstellen: Abläufe, Führungszahlen, Lieferbereitschaft, Rationalisierung, effizienter IT-Einsatz"] },
 ];
+// Theorie aus dem Unterricht (SIB-Folien Block 1–6), pro Kapitel
+const THEORIE = {
+  c01: { blocks: "Block 1", items: [
+    "ICT-Strategie wird aus der Unternehmensstrategie abgeleitet (Ziele, Ausrichtung, Prioritäten)",
+    "Strategie-Grundfragen: Wo stehen wir? Wo wollen wir hin? Wie kommen wir dorthin? (+ Vision, Umfeld, Wettbewerbsvorteil, KPIs)",
+    "Digitalisierung ≠ digitale Transformation (Effizienz vs. neues Geschäftsmodell)",
+    "7 Handlungsfelder der digitalen Transformation nach Marc K. Peter (2023), Digitaler Masterplan für KMU",
+    "Drei Ebenen: Digitale Transformation · Digitale Nutzung (Build / Run / Improve) · Digitale Kompetenz"] },
+  c02: { blocks: "Block 3 (+ Block 2)", items: [
+    "6 Elemente: Infrastruktur-, Sourcing-, Applikations-, Innovations-, Investmentstrategie; IT-Security als Querschnitt über alle",
+    "Sourcing = «Make or buy»: In-, Out-, Near-Sourcing, Off-Shoring",
+    "Investmentstrategie leitet sich aus den anderen Elementen ab",
+    "Vorgehen: Ist vs. Soll → Gap-Analyse → Migrations- und Investitionsplanung; SWOT; Kontrolle mit Balanced Scorecard; Trends via Gartner Hype Cycle",
+    "Informationsmanagement: wer braucht welche Information wann, wo, in welcher Form (Wissenstreppe: Daten → Wissen → Wettbewerb)"] },
+  c03a: { blocks: "Block 4", items: [
+    "ITSM: IT als Service; ITIL 4 als Referenzrahmen",
+    "Why / What / How: Service-Strategie → Service-Katalog → SLA",
+    "SLA (Provider ↔ Kunde) und OLA (intern): Servicezeiten, Supportzeiten, Verfügbarkeit, Reaktionszeit, Messkriterien",
+    "Katalog-Spalten aus dem Unterricht: Service, Beschreibung, Wie beantragen, Verfügbare Zeiten, Ansprechpartner (+ Kosten)",
+    "Prozesse: Service Desk, Incident, Problem, Change Management"] },
+  c03b: { blocks: "Block 3", items: [
+    "Internet-Services: Portale, Shops, Kommunikation, Datenverwaltung, Gerätesteuerung/IoT",
+    "Disruptive Services: traditionelle Leistung wird vernetzt, integriert und automatisiert",
+    "App-Technologie: Login macht Daten einer Person zuordenbar → Datenschutz (Kapitel 05) mitdenken",
+    "Auftrag: Ziel, Nutzen, Funktionsweise und Mehrwert dokumentieren"] },
+  c03c: { blocks: "Block 4", items: [
+    "Strategische Applikation = entscheidend für die Umsetzung der Unternehmensstrategie",
+    "Herleitung: Geschäftsstrategie → wichtigste Prozesse → technologische Anforderungen → Auswahl",
+    "Beispiele: ERP (modulbasiert, vernetzt), CRM, DMS, CAD; Suiten M365, Google, Amazon",
+    "Auswahl begründen mit ICT-Evaluation aus Block 5: Lastenheft, Pflichtenheft, RFP, Nutzwertanalyse"] },
+  c04a: { blocks: "Block 5", items: [
+    "Prozess: Risikoanalyse → Risikobewertung → Risikobehandlung → Risikoüberwachung",
+    "Gefahr (abstrakt) → Bedrohung (konkret) → Risiko (konkret und berechenbar, Schaden in CHF)",
+    "Bewertung: EW (Eintrittswahrscheinlichkeit) und AW (Auswirkung), Skala 3–10 Stufen; R = (EW+1) × (AW+1) − 1",
+    "Business Impact Analyse: kritische Funktionen, Auswirkungen, Wiederherstellungsziele, Abhängigkeiten"] },
+  c04b: { blocks: "Block 5", items: [
+    "Ziel: rote Risiken mit Massnahmen mindestens in Gelb, besser in Grün bringen",
+    "A = Auswirkung verringern, B = Eintrittswahrscheinlichkeit verringern",
+    "Gleiche Skala wie in der Risikoanalyse verwenden; Matrix vor und nach Massnahmen"] },
+  c05: { blocks: "Block 6", items: [
+    "Datenschutz (Schutz der Persönlichkeit) vs. Datensicherheit (Schutz vor Verlust/Manipulation)",
+    "Schutzziele CIA: Vertraulichkeit, Integrität, Verfügbarkeit; weitere nach ISO/IEC 2700x",
+    "Schweizer DSG (seit 9.2023): Zweckbindung, Einwilligung, Auskunft, Löschung, Bearbeitungsverzeichnis",
+    "Top-Risiken: der Mensch, Phishing, Ransomware, Endpunkte (Homeoffice/BYOD), Cloud Security",
+    "Massnahmen technisch (Firewall, MFA/Passkeys, Verschlüsselung, VPN, SIEM/SOC) und organisatorisch (Sensibilisierung, Zonen, Verträge); Cyberversicherung als Ergänzung"] },
+  c06: { blocks: "Block 2", items: [
+    "Betriebsformen: On-Premise, Housing, Hosting, Cloud – meist hybrid",
+    "Cloud-Stufen: SaaS, PaaS, IaaS (Azure, Google Cloud, AWS)",
+    "Netzwerk: LAN/WAN/WLAN, Router, Switch, Firewall, VPN; vereinfachtes ISO-OSI-Modell",
+    "Daten-Management: DBMS, SQL, Data Warehouse mit OLAP und Dashboards",
+    "Auftrag: Ziele, Sourcing-Modell, Technologien, Begründung + Schema"] },
+  c07: { blocks: "alle Blöcke", items: [
+    "Roadmap über Projektphasen (Initialisierung, Konzept, Umsetzung, GoLive, Abschluss) und Gap-Analyse",
+    "Prioritäten mit Nutzwertanalyse und ROI begründen",
+    "Erfolgsmessung mit KPIs / Balanced Scorecard",
+    "Kritische Würdigung: jeden Inhalt auf ein Modell beziehen, Ausblick, betriebswirtschaftlicher Mehrwert"] },
+};
 const MEMBERS = ["Seraina", "Irene", "Adna", "Lejla", "Nino"];
 const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
@@ -495,6 +555,10 @@ function viewChapter(m, id) {
   m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req));
   if (c.scooty) m.append(el("div", { class: "card scooty" }, el("h3", {}, "Bezug zur Fallstudie Scooty GmbH"),
     el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
+  const th = THEORIE[c.id];
+  if (th) m.append(el("div", { class: "card theorie" }, el("h3", {}, `Theorie aus dem Unterricht (${th.blocks})`),
+    el("ul", {}, ...th.items.map(x => el("li", {}, x))),
+    el("div", { class: "src" }, "Quelle: SIB-Folien Wirtschaftsinformatik, Block 1–6. Für die kritische Würdigung diese Modelle beim Namen nennen.")));
   const sel = el("select"); STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
   m.append(el("div", { class: "card" },
     el("div", { class: "row3" },
