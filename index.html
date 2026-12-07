@@ -851,9 +851,9 @@ function renderNav() {
   nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
   nav.append(el("div", { class: "navlbl" }, "Themen"));
   for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
+  nav.append(link("wuerdigungen", el("span", { class: "n" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.inKta`)).length}/${MEMBERS.length}`)));
   nav.append(el("div", { class: "navlbl" }, "Abgabe · 11.5.2027"));
   const at = groupsFor(true).flatMap(g => g.items), atd = at.filter(isDone).length;
-  nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.inKta`)).length}/${MEMBERS.length}`)));
   nav.append(link("abgabe", el("span", { class: "ico" }, "⇪"), el("span", { class: "t" }, "Upload & finale PDFs"), cnt(`${atd}/${at.length}`)));
   nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertung"), cnt("/27")));
 }
@@ -1120,7 +1120,7 @@ function jaNein(key, onChange) {
 }
 let WUE_OPEN = "";
 function viewAppraisals(m) {
-  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre Würdigung selbst direkt in die gemeinsame Dokumentation (PPT). Hier sieht man auf einen Blick, wo alle stehen."));
+  m.append(...header("Thema · Teil der Dokumentation", "Kritische Würdigungen", "Jede Person schreibt ihre Würdigung selbst direkt in die gemeinsame Dokumentation (PPT). Hier sieht man auf einen Blick, wo alle stehen."));
   const done = MEMBERS.filter(n => S(`p.${n}.inKta`)).length;
   m.append(el("div", { class: "card wue-req" },
     el("div", {}, el("span", { class: "eyebrow" }, "Was rein muss · ca. 1 Folie pro Person"),
