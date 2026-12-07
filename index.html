@@ -123,6 +123,9 @@
   .scooty ul { margin: 0; padding-left: 20px; } .scooty li { margin: 5px 0; }
   .theorie { margin-bottom: 18px; border-left: 4px solid var(--black); background: var(--beige); }
   .theorie ul { margin: 0; padding-left: 20px; } .theorie li { margin: 5px 0; }
+  .krit { display: block; margin-bottom: 18px; text-decoration: none; color: inherit; border-left: 4px solid var(--gold); }
+  .krit .eyebrow { display: block; margin-bottom: 6px; } .krit b { display: block; font-size: 14px; } .krit small { display: block; color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+  .rate { margin-bottom: 14px; } .rate-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; } .rate .src { color: var(--muted); font-size: 13px; }
   .arbeit { margin-bottom: 18px; } .arbeit .src { color: var(--muted); font-size: 12px; }
   .theorie .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .company { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 1px; background: var(--beige-3); border: 1px solid var(--beige-3); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
@@ -421,7 +424,7 @@ const THEORIE = {
 // Arbeits-Checklisten pro Kapitel: Vorlage + Unterricht + Fallstudie (Schlüssel bleiben stabil, Reihenfolge darf ändern)
 const ARBEIT = {
   c01: { folien: "ca. 3–4 KTA-Folien · 1–2 in der Präsentation", items: [
-    ["a", "Unternehmensvorstellung auf 1 Folie", "Scooty: Startup von 3 Freunden, 30 MA, ca. 10'000 Einheiten/Jahr, knapp 7 Mio. CHF, 90 % CH, Produkt «e-Scooty», B2C + B2B (Galaxus), ISO 9001"],
+    ["a", "Unternehmensvorstellung: Name, Branche, Produkte, Grösse, Standorte, wesentliche Strategie-Elemente", "Aufgabenstellung verlangt genau diese Punkte · Scooty: Startup von 3 Freunden, 30 MA, ca. 10'000 Einheiten/Jahr, knapp 7 Mio. CHF, 90 % CH, Produkt «e-Scooty», B2C + B2B (Galaxus), ISO 9001"],
     ["b", "Organigramm mit den Bereichen zeigen", "GL, Marketing/Vertrieb, Produktion, Qualität, Administration; heute 1 Informatiker + externer Dienstleister"],
     ["c", "Ausgangslage / Ist-Analyse: «Wo stehen wir?»", "Block 1 Strategiefragen · Scooty: Insellösungen, Papier, Medienbrüche, Fehler"],
     ["d", "Unternehmensstrategie: Vision, Ziele, Wettbewerbsvorteil, Prioritäten («Wo wollen wir hin? Wie kommen wir dorthin?»)", "Block 1 Hilfsfragen · Scooty: Wachstum, Zubehör, B2B, Lieferbereitschaft, bessere Führungszahlen"],
@@ -436,7 +439,9 @@ const ARBEIT = {
     ["f", "Innovationsstrategie: welche Trends mit Mehrwert", "Block 3 Gartner Hype Cycle · Scooty: mobiler Zugriff, externes Kanban, Beleg-Scanning, ev. KI"],
     ["g", "IT-Security-Strategie als Querschnitt über alle Elemente", "Block 3 (quer) + Block 6 CIA"],
     ["h", "Investmentstrategie zuletzt: Investitionen aus den 5 Elementen ableiten, grobe Kosten/Prioritäten", "Block 3 · Block 5 ROI"],
-    ["i", "Erfolgsmessung: 2–4 KPIs oder Balanced Scorecard", "Block 3 BSC · Scooty-Ziel: bessere Führungszahlen"]] },
+    ["i", "Erfolgsmessung: 2–4 KPIs oder Balanced Scorecard", "Block 3 BSC · Scooty-Ziel: bessere Führungszahlen"],
+    ["j", "Eingesetzte Mittel der digitalen Transformation, jeweils mit Verbindung zur Unternehmensstrategie (eigenes Thema in der Aufgabenstellung, Bewertungskriterium 4)", "Block 1 Handlungsfelder, Block 3 · Scooty: ERP/CRM, mobile Geräte, Kanban, Beleg-Scanning, B2B-Anbindung"],
+    ["k", "ICT-Organisation des Unternehmens darstellen (wer macht was in der IT, intern/extern)", "Aufgabenstellung Thema 1 · Block 1 CIO-Rolle, Block 4 ITSM"]] },
   c03a: { folien: "ca. 3–4 KTA-Folien (Tabelle) · 1 in der Präsentation", items: [
     ["a", "8 Services auswählen und benennen", "Ideen: Arbeitsplatz/Mobile Devices, E-Mail/Kollaboration, ERP-Finanzen, ERP-Auftrag/CRM, PPS/Lager, Lohn, CAD/Stücklisten, Service Desk"],
     ["b", "Tabelle mit den Pflichtspalten: Bezeichnung, Service-Typ, Mengengerüst, Ausprägungen, Verantwortlichkeit, Elemente", "Vorlage Folie 22"],
@@ -451,6 +456,7 @@ const ARBEIT = {
   c03c: { folien: "ca. 2–3 KTA-Folien · 1 in der Präsentation", items: [
     ["a", "Strategische Applikation festlegen (ERP-Suite inkl. CRM) und Herleitung zeigen: Strategie → Kernprozesse → Anforderungen", "Block 4"],
     ["b", "Welche Services aus dem Katalog sie bedient", "Vorlage Folie 24"],
+    ["f", "Zweck, Funktionen, Prozesse und konkrete Anwendungsfälle bei Scooty zeigen", "Aufgabenstellung Thema 4 · z. B. Auftrag Galaxus von Bestellung bis Auslieferung im ERP"],
     ["c", "Applikations-Komponenten / Module", "Scooty: FIBU, Auftrag, CRM, PPS, Einkauf/Lager, Lohn, CAD-Schnittstelle CADETT, BAB"],
     ["d", "Betrieb (SaaS/Hosting/On-Premise) und Gesamtverantwortung", "Block 2 Betriebsformen, Block 4"],
     ["e", "Optional: Auswahl mit Nutzwertanalyse (Kriterien gewichtet, 2–3 Anbieter)", "Block 5 Evaluation, Lastenheft/Pflichtenheft"]] },
@@ -469,22 +475,53 @@ const ARBEIT = {
     ["b", "5 Datenschutz-Massnahmen, je: Gefahr, Risiko, EW/AW, Massnahme + gewünschter Effekt, Kosten", "Vorlage Folie 27"],
     ["c", "Mischung aus technischen und organisatorischen Massnahmen", "Block 6: MFA/Passkeys, Verschlüsselung, Berechtigungen, Sensibilisierung, Verträge mit Cloud-Anbieter"],
     ["d", "Bezug zu CIA-Schutzzielen und DSG-Pflichten (Bearbeitungsverzeichnis, Auskunft, Löschung)", "Block 6"],
-    ["e", "Kosten grob schätzen (CHF/Jahr oder einmalig)", "Vorlage verlangt Kosten/Investition"]] },
+    ["e", "Kosten grob schätzen (CHF/Jahr oder einmalig)", "Vorlage verlangt Kosten/Investition"],
+    ["f", "Ziele und Vorgehen des Datenschutz-/Datensicherheitsmanagements festhalten", "Aufgabenstellung Thema 5 · Block 6 Risiko-Erhebung → Beurteilung → Massnahmen → Kontrolle"],
+    ["g", "Prozesse und Rollen definieren (z. B. Datenschutzverantwortliche, Incident-Ablauf bei Datenpanne)", "Aufgabenstellung Thema 5, Bewertungskriterium 7"],
+    ["h", "Wirksamkeit der Massnahmen gegenüber den Risiken einschätzen und die Lösung begründen", "Bewertungskriterium 7: «Einschätzung der Massnahmen im Verhältnis zu den Unternehmensrisiken»"]] },
   c06: { folien: "ca. 3 KTA-Folien · 1–2 in der Präsentation", items: [
     ["a", "Ist-Infrastruktur kurz zeigen", "Scooty: Sterntopologie, 1 Informatiker, externer Dienstleister"],
     ["b", "Soll-Infrastruktur: Elemente (Clients, mobile Geräte, Netzwerk, Server/Cloud, Backup, Security)", "Block 2 Komponenten"],
     ["c", "Sourcing-Modell wählen und begründen (On-Premise / Housing / Hosting / Cloud, SaaS/IaaS)", "Block 2 · muss zur Sourcingstrategie in 02 passen"],
-    ["d", "Schematische Darstellung der Infrastruktur (Netzwerkschema)", "Vorlage Folie 28 Pflicht"]] },
+    ["d", "Schematische Darstellung der Infrastruktur (Netzwerkschema)", "Vorlage Folie 28 Pflicht"],
+    ["e", "Ziele und eingesetzte Technologien nennen", "Aufgabenstellung Thema 6"],
+    ["f", "Für Infrastruktur, Netzwerk und Datenhaltung je Funktionalität, Erreichbarkeit und Sicherheit begründen", "Bewertungskriterium 6: fehlt einer der drei Aspekte, gibt es höchstens 1 Punkt"]] },
   c07: { folien: "ca. 1–2 KTA-Folien · 1 in der Präsentation", items: [
     ["a", "3–5 Empfehlungen an den VR, priorisiert", "Bezug zu den GL-Zielen: Abläufe, Führungszahlen, Lieferbereitschaft, Rationalisierung"],
     ["b", "Grobe Roadmap in Phasen (z. B. ERP-Einführung nach Projektphasen)", "Block 5 Projektphasen, Block 3 Migrationsplanung"],
-    ["c", "Nutzen/ROI in einem Satz pro Empfehlung", "Block 5 ROI"]] },
+    ["c", "Nutzen/ROI in einem Satz pro Empfehlung", "Block 5 ROI"],
+    ["d", "Konkrete, umsetzbare Erkenntnisse für Scooty formulieren", "Bewertungskriterium 3: nutzbringende Umsetzung"],
+    ["e", "Quellen prüfen: übernommene Grafiken und Aussagen sind zitiert", "Bewertungskriterium 1: Aussagen müssen belegt sein"]] },
 };
 const ARBEIT_WUERDIGUNG = { folien: "ca. 1 Folie pro Person · in beiden Dateien alle 5 Würdigungen", items: [
   ["a", "Eigene Erkenntnisse und Erfahrungen zu den einzelnen Inhalten (nicht nur zur Gruppenarbeit)", "Vorlage Folie 34"],
   ["b", "Jede Aussage mit einem Modell aus dem Unterricht verknüpfen (z. B. 6 Elemente, ITIL, Risikomatrix, CIA)", "Theorie-Boxen auf den Kapitelseiten"],
   ["c", "Kurzer Ausblick (weiterführende Gedanken)", "Vorlage Folie 34"],
-  ["d", "Betriebswirtschaftlicher Mehrwert der Arbeit für Scooty", "Vorlage Folie 34"]] };
+  ["d", "Betriebswirtschaftlicher Mehrwert der Arbeit für Scooty", "Vorlage Folie 34"],
+  ["e", "Individuell geschrieben (jede Person selbst), alle Würdigungen im gemeinsamen Gesamtdokument", "Aufgabenstellung: individuell; dasselbe Gesamtdokument darf von allen hochgeladen werden"]] };
+
+// Bewertungsraster aus der offiziellen Aufgabenstellung (HFW-H26, 202610): 9 Kriterien à 0–3 Punkte
+const RASTER = [
+  { k: 1, title: "Informationsbeschaffung und fachliche Aufbereitung", q: "Ist die Beantwortung der Fragestellungen fundiert (belegt) erfolgt?", ch: "alle",
+    l: ["Oberflächlich, erhebliche Fehler, weniger als die Hälfte der Aussagen belegt", "Begrenzt vertieft, einige Ungenauigkeiten, mindestens die Hälfte belegt", "Angemessene Tiefe, korrekt, die meisten Aussagen belegt", "Gründlich vertieft, hervorragend korrekt, alle Aussagen ausreichend belegt"] },
+  { k: 2, title: "Verständlichkeit der Inhalte", q: "Alle wesentlichen Aspekte präsentiert? Sinnvoll gewichtet? Schwerpunkte nachvollziehbar?", ch: "alle",
+    l: ["Wenige Aspekte, Gewichtung unzureichend", "Meiste Aspekte, einiges fehlt, Struktur verbesserbar", "Alle Aspekte, angemessen gewichtet, wenige Lücken", "Alle Aspekte, perfekt gewichtet und strukturiert"] },
+  { k: 3, title: "Nutzbringende Umsetzung", q: "Werden konkrete, im Unternehmen umsetzbare Erkenntnisse abgeleitet?", ch: "07, alle",
+    l: ["Keine konkreten Erkenntnisse", "Einige Erkenntnisse, aber nicht direkt umsetzbar", "Konkrete Erkenntnisse, Anwendungswege noch unscharf", "Sofort umsetzbar, klare Anwendungswege, Basis für Entscheide"] },
+  { k: 4, title: "ICT-Strategie und Mittel der digitalen Transformation", q: "Nachvollziehbar und fachlich überzeugend ausgeführt?", ch: "01, 02",
+    l: ["Nicht nachvollziehbar, keine klare Ausrichtung", "Einige Mängel, inkonsistent", "Grösstenteils nachvollziehbar, Details ausbaufähig", "Äusserst nachvollziehbar, klare Vision und wirksame Umsetzung"] },
+  { k: 5, title: "ICT-Servicekatalog, strategische Applikation", q: "Katalog und mindestens eine strategische Applikation nachvollziehbar und überzeugend?", ch: "03",
+    l: ["Nicht überzeugend, schwer nachvollziehbar", "Nur teilweise überzeugend", "Nachvollziehbar, grösstenteils überzeugend", "Inhaltlich und fachlich ausgezeichnet"] },
+  { k: 6, title: "Infrastruktur", q: "Zweckmässig, vollständig, nachvollziehbar? Funktionalität, Erreichbarkeit und Sicherheit von Infrastruktur, Netzwerk und Datenhaltung berücksichtigt?", ch: "06",
+    l: ["Kritische Punkte vernachlässigt, die drei Aspekte fehlen", "Wesentliche Lücken, ein Aspekt fehlt oder ist unbegründet", "Grundsätzlich richtig, Schwächen in Vollständigkeit/Klarheit", "Richtig gewählt, alle Elemente, alle drei Aspekte richtig gewichtet"] },
+  { k: 7, title: "Datenschutz- und Datensicherheits-Management", q: "Nachvollziehbar und überzeugend? Bausteine Risikoanalyse, Vorgehen, Massnahmen, Prozesse, Rollen, Einschätzung der Massnahmen?", ch: "04, 05",
+    l: ["Bausteine kaum erkennbar, keine Einschätzung", "Ansätze, fragmentiert, Bewertung der Massnahmen fehlt", "Bausteine vorhanden, aber noch nicht verknüpft", "Alle Bausteine verknüpft, ausgezeichnete Einschätzung Massnahmen vs. Risiken"] },
+  { k: 8, title: "Präsentationsaufbau und Verständlichkeit", q: "Klar strukturiert, verständlich, adressatengerecht (VR)?", ch: "Präsentation",
+    l: ["Unklar, unstrukturiert", "Nur teilweise verständlich", "Grundsätzlich klar, teils wenig stringent", "Hervorragend aufgebaut, logisch, adressatengerecht"] },
+  { k: 9, title: "Kritische Würdigung", q: "Entspricht die kritische Würdigung einer vertieften Reflexion?", ch: "Würdigung",
+    l: ["Wenig Reflexion", "Ansätze, aber keine umfassende Analyse", "Solide Reflexion, mehrere Aspekte kritisch hinterfragt", "Exzellent, weit über das erwartete Mass hinaus"] },
+];
+const CH_KRIT = { c01: [4], c02: [4], c03a: [5], c03b: [5], c03c: [5], c04a: [7], c04b: [7], c05: [7], c06: [6], c07: [3] };
 const MEMBERS = ["Seraina", "Irene", "Adna", "Lejla", "Nino"];
 const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
@@ -629,6 +666,7 @@ function renderNav() {
   const fu = finalUrl();
   nav.append(fu ? el("a", { href: fu, target: "_blank", rel: "noopener" }, el("span", { class: "ico" }, "▤"), el("span", { class: "t" }, "Ablage finale PDFs"), el("span", { class: "n", style: "width:auto" }, "↗"))
                : el("a", { href: "#todos" }, el("span", { class: "ico" }, "▤"), el("span", { class: "t" }, "Ablage finale PDFs")));
+  nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertung"), el("span", { class: "n", style: "width:auto" }, "/27")));
   nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
   const oq = questions().filter(q => !q.done).length;
   const qa = el("a", { href: "#fragen", class: location.hash === "#fragen" ? "active" : "" },
@@ -758,12 +796,34 @@ function arbeitCard(prefix, data) {
   return card;
 }
 
+function kritBox(ks) {
+  return el("a", { class: "card krit", href: "#bewertung" },
+    el("span", { class: "eyebrow" }, "Bewertet in"),
+    ...ks.map(k => { const r = RASTER[k - 1]; return el("div", {}, el("b", {}, `Kriterium ${k}: ${r.title} · max. 3 Punkte`), el("small", {}, `3 Punkte = ${r.l[3]}`)); }),
+    el("small", { class: "src" }, "Dazu immer: Kriterien 1 (Belege), 2 (Verständlichkeit), 8 (Präsentation). Ganzes Raster →"));
+}
+function viewRating(m) {
+  m.append(...header("Abgabe", "Bewertung", "Offizielles Raster aus der Aufgabenstellung: 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation. Rechts schätzen wir uns selbst ein."));
+  const tot = el("b"); const upd = () => { const v = RASTER.map(r => +S(`bew.k${r.k}`) || 0); tot.textContent = `${v.reduce((a, b) => a + b, 0)} / 27`; };
+  m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Unsere Selbsteinschätzung"), tot));
+  RASTER.forEach(r => {
+    const sel = el("select", { class: "blocksel" }); ["", "0", "1", "2", "3"].forEach(v => sel.append(el("option", { value: v }, v === "" ? "–" : v + " Punkte")));
+    const f = field(sel, `bew.k${r.k}`); f.addEventListener("change", () => setTimeout(upd, 0));
+    m.append(el("div", { class: "card rate" },
+      el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q)), f),
+      el("table", { class: "tbl" }, ...[3, 2, 1, 0].map(p => el("tr", {}, el("td", { style: "width:70px" }, `${p} P.`), el("td", {}, r.l[p]))))));
+  });
+  m.append(el("div", { class: "card", html: `<h3>Ausserdem fliesst ein</h3><ul><li>Struktur, Stringenz und Begründung, Verknüpfung von Theorie und Praxis</li><li>Sprache und formale Sorgfalt (SIB-Leitfaden, v. a. Schriftgrösse)</li><li>Aktive Beteiligung aller Gruppenmitglieder</li><li>Präsentation: 10 Minuten einhalten, sicherer Technikeinsatz, adressatengerecht (VR)</li></ul>` }));
+  setTimeout(upd, 0);
+}
+
 function viewChapter(m, id) {
   const i = CHAPTERS.findIndex(c => c.id === id);
   if (i < 0) { location.hash = ""; return; }
   const c = CHAPTERS[i];
   m.append(...header(`Kapitel ${c.num}`, c.title));
   m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req));
+  if (CH_KRIT[c.id]) m.append(kritBox(CH_KRIT[c.id]));
   if (ARBEIT[c.id]) m.append(arbeitCard(c.id, ARBEIT[c.id]));
   if (c.scooty) m.append(el("div", { class: "card scooty" }, el("h3", {}, "Bezug zur Fallstudie Scooty GmbH"),
     el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
@@ -818,6 +878,7 @@ function updateTodoBits() {
 
 function viewAppraisals(m) {
   m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre eigene, persönliche Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
+  m.append(kritBox([9]));
   m.append(arbeitCard("wuerdigung", ARBEIT_WUERDIGUNG));
   const g = el("div", { class: "apr-grid" });
   MEMBERS.forEach(name => {
@@ -1082,13 +1143,13 @@ function viewInfos(m) {
   m.append(el("div", { class: "info-grid" },
     el("div", { class: "card", html: `<h3>Was wir abgeben</h3>
       <table class="tbl"><tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
-      <tr><td>KTA (Dokumentation)</td><td>ca. 30–40 Folien</td><td>Gruppenarbeit</td></tr>
-      <tr><td>Präsentation</td><td>ca. 15 Folien</td><td>Auszug aus der KTA, nichts Neues</td></tr>
-      <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>alle in beiden Dateien</td></tr></table>
+      <tr><td>KTA (Dokumentation)</td><td>30–40 Folien</td><td>Gruppenarbeit, PowerPoint</td></tr>
+      <tr><td>Präsentation</td><td>für 10 Minuten</td><td>Auszug aus der KTA, nichts Neues (Vorlage: ca. 15 Folien)</td></tr>
+      <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>individuell, alle im Gesamtdokument</td></tr></table>
       <ul><li>Medium: PowerPoint (Vorlage oder eigene Folien nach Struktur)</li><li>Tabellen und Grafiken sind erwünscht</li>
-      <li>Upload: jede Person selbst, PPT oder PDF, bis 11.5.2027</li></ul>` }),
+      <li>Upload: jede Person selbst, PPT oder PDF, bis 11.5.2027. Alle dürfen dasselbe Gesamtdokument mit allen Würdigungen hochladen.</li><li>Gestaltung nach SIB-Leitfaden (v. a. Schriftgrösse); das Inhaltsverzeichnis aus dem Unterricht ist verbindlich</li><li>Übernommene Grafiken und Beschreibungen zitieren</li></ul>` }),
     el("div", { class: "card", html: `<h3>Präsentationstag</h3>
-      <ul><li>15 Min. Präsentation und 15 Min. Fragen</li><li>Alle präsentieren einen Teil, keine Stellvertretung</li><li>Max. 1 weiteres Medium neben den Folien</li></ul>
+      <ul><li>10 Min. Präsentation und 10 Min. Fragen, in Block 7 (offizielle Aufgabenstellung; die Vorlage nannte noch 15 + 15)</li><li>Zeit wird bewertet: 10 Minuten einhalten</li><li>Option: ein Thema schon in einem früheren Block präsentieren und Feedback holen</li><li>Alle präsentieren einen Teil, keine Stellvertretung</li><li>Max. 1 weiteres Medium neben den Folien</li></ul>
       <h3 style="margin-top:20px">Arbeitsweise</h3>
       <ol><li>Eine Hauptdatei (KTA) führen.</li><li>Am Schluss eine Kopie als Präsentation speichern und kürzen.</li><li>Folien löschen statt ausblenden, sonst evtl. im PDF.</li></ol>` })));
 }
@@ -1102,6 +1163,7 @@ function render() {
   else if (r.view === "todos") viewTodos(m);
   else if (r.view === "wuerdigungen") viewAppraisals(m);
   else if (r.view === "infos") viewInfos(m);
+  else if (r.view === "bewertung") viewRating(m);
   else if (r.view === "notizen") viewNotes(m);
   else if (r.view === "fragen") { m.append(...header("Gruppe", "Offene Fragen", "Fragen an den Dozenten und Dinge, die wir in der Gruppe klären müssen. Mit «✓ Geklärt» die Antwort festhalten.")); m.append(el("div", { class: "card", id: "fragen" }, questionsBlock())); }
   else viewDashboard(m);
