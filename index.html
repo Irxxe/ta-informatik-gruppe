@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TA Informatik – Gruppenseite</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2433; --muted: #6b7385; --line: #e3e6ec;
+    --accent: #2f5bea; --accent-soft: #e8eefe; --ok: #1f9d57; --ok-soft: #e4f5ec;
+    --warn: #b7791f; --warn-soft: #fdf3e1; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--ink); color: #fff; padding: 28px 20px 24px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding: 0; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; color: #c8cede; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  .stat { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+  .stat b { display: block; font-size: 22px; }
+  .stat span { font-size: 13px; color: #c8cede; }
+  nav { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; gap: 4px; overflow-x: auto; padding: 8px 20px; }
+  nav a { padding: 6px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: 14px; }
+  nav a:hover { background: var(--accent-soft); }
+  #savestate { margin-left: auto; font-size: 13px; color: var(--muted); align-self: center; white-space: nowrap; }
+  section { margin: 28px 0; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .chap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .num { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px; border-radius: 6px; padding: 2px 7px; }
+  .chap h3 { margin: 0; font-size: 16px; }
+  .chap .req { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .chap.done { border-color: #bfe5cf; background: #fbfefc; }
+  label.f { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+  input[type=text], input[type=date], select, textarea {
+    width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  select.s-Offen { background: #f1f2f5; } select.s-InArbeit { background: var(--accent-soft); }
+  select.s-Review { background: var(--warn-soft); } select.s-Fertig { background: var(--ok-soft); }
+  .todo { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .todo:first-of-type { border-top: 0; }
+  .todo input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); flex: none; cursor: pointer; }
+  .todo .t { flex: 1; }
+  .todo .t small { color: var(--muted); display: block; }
+  .todo.checked .t > span { text-decoration: line-through; color: var(--muted); }
+  .todo input.who { max-width: 170px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
+  .bar i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+  .cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .info ul, .info ol { margin: 6px 0 0; padding-left: 20px; }
+  .info h3 { margin: 0 0 4px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .checks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .checks input { accent-color: var(--ok); width: 16px; height: 16px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 30px 0 40px; }
+  /* Login */
+  #login { position: fixed; inset: 0; background: var(--ink); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+  #login .box { background: #fff; border-radius: 14px; padding: 28px; width: 100%; max-width: 360px; }
+  #login h2 { margin-bottom: 6px; }
+  #login button { width: 100%; margin-top: 12px; padding: 10px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+  #login .err { color: #c53030; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="box" id="loginForm">
+    <h2>TA Informatik</h2>
+    <p class="lead">Gruppenseite. Bitte das Gruppen-Passwort eingeben.</p>
+    <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password" style="width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px">
+    <button type="submit">Öffnen</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <div class="wrap">
+    <h1>TA Informatik – Gruppenseite</h1>
+    <p>Wir sind die IT-Leitung unserer Projektwerkstatt-Firma: IT neu definieren und dem Verwaltungsrat präsentieren.</p>
+    <div class="stats">
+      <div class="stat"><b id="countdown">–</b><span>Tage bis Abgabe (11.5.2027)</span></div>
+      <div class="stat"><b id="statChap">–</b><span>Kapitel fertig</span></div>
+      <div class="stat"><b id="statTodo">–</b><span>To-dos erledigt</span></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#kapitel">Kapitel</a>
+  <a href="#todos">To-dos</a>
+  <a href="#wuerdigungen">Kritische Würdigungen</a>
+  <a href="#infos">Vorgaben &amp; Infos</a>
+  <span id="savestate">Verbunden</span>
+</div></nav>
+
+<main class="wrap">
+
+  <section id="kapitel">
+    <h2>Kapitel</h2>
+    <p class="lead">Tragt euch als verantwortlich ein, setzt den Status und schreibt Notizen. Alles wird automatisch gespeichert.</p>
+    <div class="bar"><i id="barChap"></i></div>
+    <div class="grid" id="chapters"></div>
+  </section>
+
+  <section id="todos">
+    <h2>To-dos</h2>
+    <p class="lead">Abhaken, was erledigt ist. Den Upload macht jede Person selbst, vor dem Präsentationstag.</p>
+    <div class="bar"><i id="barTodo"></i></div>
+    <div class="cols" id="todoCols"></div>
+  </section>
+
+  <section id="wuerdigungen">
+    <h2>Kritische Würdigungen</h2>
+    <p class="lead">Jede Person schreibt eine eigene Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen <b>aller</b> Gruppenmitglieder in beiden Dateien.</p>
+    <div class="grid" id="appraisals"></div>
+  </section>
+
+  <section id="infos">
+    <h2>Vorgaben &amp; Infos</h2>
+    <p class="lead">Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen.</p>
+    <div class="cols">
+      <div class="card info">
+        <h3>Was wir abgeben</h3>
+        <table>
+          <tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
+          <tr><td>KTA (Dokumentation)</td><td>ca. 30–40 Folien</td><td>Gruppenarbeit</td></tr>
+          <tr><td>Präsentation</td><td>ca. 15 Folien</td><td>Auszug aus der KTA, nichts Neues</td></tr>
+          <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>alle in beiden Dateien</td></tr>
+        </table>
+        <ul>
+          <li>Medium: PowerPoint (Vorlage oder eigene Folien nach Struktur)</li>
+          <li>Tabellen und Grafiken sind erwünscht</li>
+        </ul>
+      </div>
+      <div class="card info">
+        <h3>Präsentationstag</h3>
+        <ul>
+          <li>15 Min. Präsentation und 15 Min. Fragen</li>
+          <li>Alle präsentieren einen Teil, keine Stellvertretung</li>
+          <li>Max. 1 weiteres Medium neben den Folien</li>
+        </ul>
+        <h3 style="margin-top:14px">Arbeitsweise</h3>
+        <ol>
+          <li>Eine Hauptdatei (KTA) führen.</li>
+          <li>Am Schluss eine Kopie als Präsentation speichern und kürzen.</li>
+          <li>Folien löschen statt ausblenden, sonst evtl. im PDF.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Änderungen werden für alle gespeichert und alle 15 Sekunden aktualisiert.</footer>
+</div>
+
+<script>
+// ---- Konfiguration (wird beim Einrichten ausgefüllt) ----
+const SUPABASE_URL = "https://aqtnoetsujgwpvyqcrvq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_t2G7hG-MaVnlGj5rdcs9-A_jNYtEkLu";
+const DEADLINE = "2027-05-11";
+
+// ---- Struktur der Seite (Änderungen nur hier im Code) ----
+const CHAPTERS = [
+  { id: "c01", num: "01", title: "Unternehmen", req: "Vorstellung und Unternehmensstrategie" },
+  { id: "c02", num: "02", title: "ICT-Strategie", req: "6 Teilstrategien mit Begründung: Infrastruktur, Sourcing, Applikationen, Innovation, Investment, IT-Security" },
+  { id: "c03a", num: "03", title: "Service-Katalog", req: "8 Services: Bezeichnung, Typ, Mengengerüst, Ausprägungen, Verantwortung, Elemente" },
+  { id: "c03b", num: "03", title: "Digitaler Service", req: "1 Service im Detail: Inhalt, Elemente, Support, Verantwortung" },
+  { id: "c03c", num: "03", title: "Strategische Applikation", req: "1 App/Suite: Services, Komponenten, Betrieb, Verantwortung" },
+  { id: "c04a", num: "04", title: "Risikoanalyse", req: "5 Risiken: Gefahr, Beschreibung, Wahrscheinlichkeit/Auswirkung, Massnahmen" },
+  { id: "c04b", num: "04", title: "Risiko-Matrix", req: "Vor und nach den Massnahmen, mit Begründung" },
+  { id: "c05", num: "05", title: "Datenschutz", req: "5 Massnahmen: Gefahr, Risiko, Wahrscheinlichkeit/Auswirkung, Massnahme und Effekt, Kosten" },
+  { id: "c06", num: "06", title: "Infrastruktur", req: "Elemente, Sourcing, Begründung, Schema" },
+  { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat" },
+];
+const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
+const TODO_GROUPS = [
+  { title: "1 · Vorbereitung Upload", items: [
+    { id: "t1", text: "Eigene kritische Würdigung geschrieben", hint: "Alle" },
+    { id: "t2", text: "Würdigungen aller Gruppenmitglieder gesammelt", hint: "Frist in der Gruppe abmachen" },
+    { id: "t3", text: "Alle Würdigungen mit Namen an die KTA angehängt" },
+    { id: "t4", text: "Alle Würdigungen mit Namen an die Präsentation angehängt" },
+    { id: "t5", text: "Gruppennummer auf den Folien eingesetzt", hint: "«Gruppe x» ersetzen" },
+    { id: "t6", text: "Ausgeblendete und leere Vorlagenfolien gelöscht" },
+    { id: "t7", text: "Beide Dateien als PDF exportiert und kontrolliert" },
+    { id: "t8", text: "Dateien eindeutig benannt" },
+  ]},
+  { title: "2 · Upload StudyHub (bis 11.5.2027)", items: [
+    { id: "u1", text: "KTA hochgeladen", hint: "Jede Person selbst" },
+    { id: "u2", text: "Präsentation hochgeladen", hint: "Jede Person selbst" },
+    { id: "u3", text: "Upload geprüft", hint: "Jede Person selbst" },
+  ]},
+];
+const MEMBER_SLOTS = 5;
+
+// ---- Daten ----
+let PW = localStorage.getItem("ta_pw") || "";
+let STATE = {};
+
+async function rpc(fn, body) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) { const e = new Error(await r.text()); e.status = r.status; throw e; }
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+const saveTimers = {};
+function setVal(key, value, delay = 0) {
+  STATE[key] = value;
+  updateStats();
+  clearTimeout(saveTimers[key]);
+  status("Speichert …");
+  saveTimers[key] = setTimeout(async () => {
+    try { await rpc("set_value", { pw: PW, k: key, v: value }); status("Gespeichert ✓"); }
+    catch (e) { status("Fehler beim Speichern – bitte neu laden"); }
+  }, delay);
+}
+function status(t) { document.getElementById("savestate").textContent = t; }
+
+// ---- Aufbau ----
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids) n.append(k);
+  return n;
+}
+function bindInput(node, key, delay = 600) {
+  node.dataset.key = key;
+  const ev = node.tagName === "SELECT" || node.type === "date" ? "change" : "input";
+  node.addEventListener(ev, () => setVal(key, node.value, ev === "change" ? 0 : delay));
+}
+function bindCheck(node, key) {
+  node.dataset.key = key;
+  node.addEventListener("change", () => setVal(key, node.checked));
+}
+
+function build() {
+  const ch = document.getElementById("chapters");
+  for (const c of CHAPTERS) {
+    const sel = el("select");
+    STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
+    bindInput(sel, `${c.id}.status`);
+    const who = el("input", { type: "text", placeholder: "Name(n)" }); bindInput(who, `${c.id}.who`);
+    const due = el("input", { type: "date" }); bindInput(due, `${c.id}.due`);
+    const notes = el("textarea", { placeholder: "Notizen, Links, offene Fragen …" }); bindInput(notes, `${c.id}.notes`);
+    ch.append(el("div", { class: "card chap", id: `card-${c.id}` },
+      el("div", { class: "chap-head" }, el("span", { class: "num" }, c.num), el("h3", {}, c.title)),
+      el("p", { class: "req" }, c.req),
+      el("div", { class: "row2" },
+        el("div", {}, el("label", { class: "f" }, "Verantwortlich"), who),
+        el("div", {}, el("label", { class: "f" }, "Status"), sel)),
+      el("label", { class: "f" }, "Fertig bis"), due,
+      el("label", { class: "f" }, "Notizen"), notes));
+  }
+
+  const tc = document.getElementById("todoCols");
+  for (const g of TODO_GROUPS) {
+    const card = el("div", { class: "card" }, el("h3", { style: "margin:0 0 4px;font-size:15px" }, g.title));
+    for (const t of g.items) {
+      const cb = el("input", { type: "checkbox" }); bindCheck(cb, `${t.id}.done`);
+      const who = el("input", { type: "text", class: "who", placeholder: "Wer?" }); bindInput(who, `${t.id}.who`);
+      const tx = el("div", { class: "t" }, el("span", {}, t.text));
+      if (t.hint) tx.append(el("small", {}, t.hint));
+      card.append(el("label", { class: "todo", id: `row-${t.id}` }, cb, tx, who));
+    }
+    tc.append(card);
+  }
+
+  const ap = document.getElementById("appraisals");
+  for (let i = 1; i <= MEMBER_SLOTS; i++) {
+    const k = `m${i}`;
+    const name = el("input", { type: "text", placeholder: `Name Gruppenmitglied ${i}` }); bindInput(name, `${k}.name`);
+    const txt = el("textarea", { placeholder: "Kritische Würdigung (oder Link zum Dokument) …", style: "min-height:110px" }); bindInput(txt, `${k}.text`, 1000);
+    const mk = (lbl, key) => { const c = el("input", { type: "checkbox" }); bindCheck(c, `${k}.${key}`); return el("label", {}, c, lbl); };
+    ap.append(el("div", { class: "card" },
+      el("label", { class: "f", style: "margin-top:0" }, "Name"), name,
+      el("label", { class: "f" }, "Würdigung"), txt,
+      el("div", { class: "checks" }, mk("Eingereicht", "submitted"), mk("In KTA", "inKta"), mk("In Präsentation", "inPres"))));
+  }
+}
+
+function render() {
+  document.querySelectorAll("[data-key]").forEach(n => {
+    if (n === document.activeElement) return; // nicht überschreiben, während jemand tippt
+    const v = STATE[n.dataset.key];
+    if (n.type === "checkbox") n.checked = !!v;
+    else if (n.tagName === "SELECT") n.value = v || STATUSES[0];
+    else n.value = v ?? "";
+  });
+  updateStats();
+}
+
+function updateStats() {
+  let done = 0;
+  for (const c of CHAPTERS) {
+    const s = STATE[`${c.id}.status`] || "Offen";
+    const card = document.getElementById(`card-${c.id}`);
+    card.classList.toggle("done", s === "Fertig");
+    const sel = card.querySelector("select");
+    sel.className = "s-" + s.replace(/\s/g, "");
+    if (s === "Fertig") done++;
+  }
+  const items = TODO_GROUPS.flatMap(g => g.items);
+  let td = 0;
+  for (const t of items) {
+    const on = !!STATE[`${t.id}.done`];
+    document.getElementById(`row-${t.id}`).classList.toggle("checked", on);
+    if (on) td++;
+  }
+  document.getElementById("statChap").textContent = `${done} / ${CHAPTERS.length}`;
+  document.getElementById("statTodo").textContent = `${td} / ${items.length}`;
+  document.getElementById("barChap").style.width = `${100 * done / CHAPTERS.length}%`;
+  document.getElementById("barTodo").style.width = `${100 * td / items.length}%`;
+  const days = Math.ceil((new Date(DEADLINE + "T23:59:59") - new Date()) / 86400000);
+  document.getElementById("countdown").textContent = days >= 0 ? days : "vorbei";
+}
+
+async function refresh() {
+  try {
+    const pending = Object.keys(saveTimers).length && document.getElementById("savestate").textContent.startsWith("Speichert");
+    if (pending) return;
+    STATE = await rpc("get_state", { pw: PW }) || {};
+    render();
+  } catch (e) { status("Offline – neu laden"); }
+}
+
+async function login(pw) {
+  try {
+    STATE = await rpc("get_state", { pw }) || {};
+    PW = pw; localStorage.setItem("ta_pw", pw);
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    render();
+    setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    return true;
+  } catch (e) {
+    localStorage.removeItem("ta_pw");
+    document.getElementById("loginErr").textContent = e.status && e.status < 500 ? "Falsches Passwort." : "Verbindung fehlgeschlagen.";
+    return false;
+  }
+}
+
+build();
+document.getElementById("loginForm").addEventListener("submit", e => { e.preventDefault(); login(document.getElementById("pw").value); });
+if (PW) login(PW);
+</script>
+</body>
+</html>
