@@ -367,6 +367,18 @@
   .wok { position: absolute; top: 6px; right: 8px; font-size: 10px; color: var(--ok); }
   @media (max-width: 1100px) { .dash-top { grid-template-columns: 1fr 1fr; } .pp { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 700px) { .dash-top, .pp { grid-template-columns: 1fr; } .chl { grid-template-columns: 24px 1fr 78px; } .chl .who, .chl .mbar, .chl > .muted { display: none; } }
+  .tabs { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--beige-3); }
+  .tabs a { padding: 9px 16px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+  .tabs a.on { color: var(--black); border-color: var(--black); }
+  .fs-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .fs-kpi { background: var(--black); color: var(--beige); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; }
+  .fs-kpi b { font-size: 24px; font-weight: 500; } .fs-kpi span { font-size: 12px; opacity: .7; }
+  .fs-tbl td, .fs-tbl th { text-align: right; } .fs-tbl td:first-child, .fs-tbl th:first-child { text-align: left; } .fs-tbl tr.sum td { font-weight: 600; background: var(--beige); }
+  .tblwrap { overflow-x: auto; }
+  .fs-org td { vertical-align: top; font-size: 13.5px; } .fs-org td:first-child { width: 150px; } .fs-org small { color: var(--muted); }
+  .fs-areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; } .fs-areas ul { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
+  .card ul, .card ol { line-height: 1.55; }
+  @media (max-width: 900px) { .fs-kpis { grid-template-columns: 1fr 1fr; } .fs-areas { grid-template-columns: 1fr; } }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -916,14 +928,14 @@ function renderNav() {
   nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), cnt(ME ? `${myOpen} offen` : `${gtd}/${gt.length}`)));
   nav.append(link("fragen", el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), cnt(String(questions().filter(q => !q.done).length))));
   nav.append(link("notizen", el("span", { class: "ico" }, "✐"), el("span", { class: "t" }, "Unterrichtsnotizen"), cnt(String(notes().length))));
-  nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
+  nav.append(el("a", { href: "#infos", class: ["infos", "fallstudie"].includes(location.hash.slice(1)) ? "active" : "" }, el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Fallstudie")));
   nav.append(el("div", { class: "navlbl" }, "Themen"));
   for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
   nav.append(link("wuerdigungen", el("span", { class: "n" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.inKta`)).length}/${MEMBERS.length}`)));
   nav.append(el("div", { class: "navlbl" }, "Abgabe · 11.5.2027"));
   const at = groupsFor(true).flatMap(g => g.items), atd = at.filter(isDone).length;
   nav.append(link("abgabe", el("span", { class: "ico" }, "⇪"), el("span", { class: "t" }, "Upload & finale PDFs"), cnt(`${atd}/${at.length}`)));
-  nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertung"), cnt("/27")));
+  nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertungsraster"), cnt("/27")));
 }
 
 // ---- Views ----
@@ -1056,7 +1068,7 @@ function kritBox(ks) {
     el("small", { class: "src" }, "Dazu immer: Kriterien 1 (Belege), 2 (Verständlichkeit), 8 (Präsentation). Ganzes Raster →"));
 }
 function viewRating(m) {
-  m.append(...header("Abgabe", "Bewertung", "Offizielles Raster aus der Aufgabenstellung (wörtlich übernommen): 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation."));
+  m.append(...header("Abgabe", "Bewertungsraster", "Offizielles Raster aus der Aufgabenstellung (wörtlich übernommen): 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation."));
   RASTER.forEach(r => {
     m.append(el("div", { class: "card rate" },
       el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q))),
@@ -1551,16 +1563,69 @@ function rerenderQ() {
   renderNav();
 }
 
+function infoTabs(active) {
+  return el("div", { class: "tabs" },
+    el("a", { href: "#infos", class: active === "infos" ? "on" : "" }, "Vorgaben & Abgabe"),
+    el("a", { href: "#fallstudie", class: active === "fallstudie" ? "on" : "" }, "Fallstudie Scooty GmbH"));
+}
+function viewFallstudie(m) {
+  m.append(...header("Unser Unternehmen", "Fallstudie Scooty GmbH", "Das Wichtigste aus der Fallstudie (SIB, Auftrag 0) auf einen Blick. Wir übernehmen das Unternehmen und führen eine integrierte ERP-Lösung inkl. CRM ein."));
+  m.append(infoTabs("fallstudie"));
+  const kpi = (v, l) => el("div", { class: "fs-kpi" }, el("b", { class: "serif" }, v), el("span", {}, l));
+  m.append(el("div", { class: "fs-kpis" }, kpi("30", "Mitarbeitende"), kpi("10'020", "Fahrzeuge pro Jahr"), kpi("7,05 Mio.", "CHF Umsatz"), kpi("90 / 10 %", "Inland / Ausland"), kpi("ISO 9001", "seit 2 Jahren zertifiziert")));
+  const ul = items => el("ul", {}, ...items.map(x => el("li", {}, x)));
+  const card = (t, ...k) => el("div", { class: "card" }, el("h3", {}, t), ...k);
+  m.append(el("div", { class: "grid2" },
+    card("Vorgeschichte & Strategie", ul([
+      "Startup von drei Freunden; die Eltern von Karl Schwarzenbach (Landmaschinen-Werkstatt) geben grossen Teil des Startkapitals und die Räume",
+      "Hersteller und Anbieter von E-Scootern, Verkauf vor allem in der Schweiz und im nahen Ausland",
+      "Langfristige Wachstumsstrategie: neue, dem Kerngeschäft nahe Geschäftsfelder; Sortiment mit Zubehör erweitern (Entwicklungsauftrag freigegeben)",
+      "Konkurrenz aus Südostasien sorgt für grosse Nachfrage; Erfolg dank einzigartiger Qualität",
+      "Neben B2C wird B2B immer wichtiger: Zusammenarbeitsvertrag mit Galaxus",
+      "GL ist mit dem IST-Zustand unzufrieden und plant ein internes Reorganisationsprojekt"])),
+    card("Neues Produkt «e-Scooty»",
+      el("p", { style: "margin:0 0 8px" }, "Kick Scooter, Prototyp an der Fahrradmesse Basel vorgestellt. Nachfrage riesig, AVOR baut Fertigung und Montage auf. ", el("b", {}, "VP 779 CHF.")),
+      ul(["25 km/h, bis 40 km Reichweite, Steigungen bis 20 %", "Wartungsfreier Akku, Laden in 6,5 Stunden", "LED-Licht, 10-Zoll-Luftreifen, zwei Bremssysteme, IPX5", "Portfolio: heute «Fragezeichen» (hohes Marktwachstum, kleiner Marktanteil), soll zum «Star» werden"]))));
+  m.append(card("Verkäufe Vorjahr nach Produkt und Kanal",
+    el("div", { class: "tblwrap", html: `<table class="tbl fs-tbl"><tr><th></th><th>Twister</th><th>Zippy</th><th>Scootinator</th><th>Racer</th><th>e-Scooty</th><th>Total</th></tr>
+      <tr><td>Direktverkäufe</td><td>620</td><td>540</td><td>590</td><td>410</td><td>10</td><td><b>2'170</b></td></tr>
+      <tr><td>Sportgeschäfte</td><td>850</td><td>720</td><td>770</td><td>850</td><td>5</td><td><b>3'195</b></td></tr>
+      <tr><td>Handel</td><td>1'780</td><td>980</td><td>960</td><td>930</td><td>5</td><td><b>4'655</b></td></tr>
+      <tr class="sum"><td>Total Stück</td><td>3'250</td><td>2'240</td><td>2'320</td><td>2'190</td><td>20</td><td>10'020</td></tr>
+      <tr class="sum"><td>Umsatz CHF</td><td>1'375'000</td><td>1'695'000</td><td>2'045'000</td><td>1'915'000</td><td>15'600</td><td>7'045'600</td></tr></table>` }),
+    el("p", { class: "src", style: "margin:8px 0 0" }, "Marktvolumen DACH: grösste Anbieter Lime (765'000) und Bird (415'000 Einheiten). Die meisten Scooty-Fahrzeuge liegen in der Portfolioanalyse im Star-Bereich (Wachstum).")));
+  m.append(el("div", { style: "height:16px" }));
+  m.append(el("div", { class: "grid2" },
+    card("Organisation",
+      el("table", { class: "tbl fs-org", html: `<tr><td><b>CEO</b></td><td>Karl Schwarzenbach · Qualitätsmanagement als Stabsstelle</td></tr>
+        <tr><td><b>Administration</b><br><small>Karl Schwarzenbach</small></td><td>Finanzbuchhaltung (Hauptbuch, Debitoren, Kreditoren) · Personal (Lohnwesen) · Controlling (Betriebsbuchhaltung, Informatik)</td></tr>
+        <tr><td><b>Marketing/Vertrieb</b><br><small>Felix Neumeier</small></td><td>Auftragsabwicklung · Werbung · Vertrieb · After Sales</td></tr>
+        <tr><td><b>Produktion</b><br><small>Peter Beer</small></td><td>Konstruktion · AVOR/Materialwirtschaft/Einkauf/Lager · Fertigung · Montage/Auslieferung</td></tr>` }),
+      el("p", { class: "src", style: "margin:8px 0 0" }, "Unsere Rollen: Geschäftsleitung, Administration, Marketing, Produktion, Qualität (je eine Person).")),
+    card("IT heute",
+      ul(["Klassische Sterntopologie: Router + Firewall, Datenbank-, Mail-/Fax- und Datei-Server, Datensicherung, PCs, Notebooks, Laserdrucker",
+        "Fernwartung und Notebook Aussendienst über Internet angebunden",
+        "Informatik = 1 Mitarbeitender (Poweruser im Controlling), Bindeglied zum externen Dienstleister; Zusammenarbeit seit Jahren gut",
+        "Jede Abteilung mit eigenen Tools, viel Papier, Medienbrüche → Fehler",
+        "CAD «CADETT», App «Materialbewirtschaftung», Excel-Listen, Lohnprogramm (deckt AHV, SUVA usw. ab)"]))));
+  m.append(el("div", { style: "height:16px" }));
+  m.append(card("Probleme und Wünsche pro Bereich",
+    el("div", { class: "fs-areas" },
+      el("div", {}, el("b", {}, "Geschäftsleitung"), ul(["Auswertungen nur monatliche Bilanz/ER, zu spät für Massnahmen", "Wunsch: BAB integriert im Rechnungswesen", "Alle Daten mobil (Smartphone/Tablet) nutzbar", "Organisation auf Mängel prüfen"])),
+      el("div", {}, el("b", {}, "Marketing & Vertrieb"), ul(["Verfügbarkeit einzelner Fahrzeuge entspricht nicht dem Bedarf", "Gezielte Werbung (Web, Events)", "B2B (Galaxus) wird wichtiger"])),
+      el("div", {}, el("b", {}, "Produktion"), ul(["Mehrstufige Stückliste aus CADETT muss manuell aufgelöst werden", "Artikelverwendung in Excel", "Externes Kanban für Normteile als Ziel", "Mehrere Lagerorte in der App fehlen", "Preismutationen von Hand", "Montageplan monatlich, Lose 200–300"])),
+      el("div", {}, el("b", {}, "Administration"), ul(["Ca. 1'500 manuelle Buchungen pro Monat", "Lieferantenrechnungen bleiben liegen, Zahlungsfristen in Excel", "Wunsch: Beleg-Scanning, Budget/Vorjahr pro Konto, QR-Rechnung, automatische Zahlungsverarbeitung", "OR, IFRS, MwSt. erfüllen", "Keine freien Felder in Stammdaten, kein klarer Prozess über Abteilungen"])),
+      el("div", {}, el("b", {}, "Qualität"), ul(["ISO 9001, interne Audits in allen Bereichen", "Jährliche Schulung mit der SQS", "Qualitätsdokumente nach Testlinie, Vieraugensystem in der Montage"])),
+      el("div", {}, el("b", {}, "Controlling"), ul(["Kostenarten-, Kostenstellen-, Kostenträgerrechnung nie aufgebaut", "Neue Lösung braucht integrierte Betriebsbuchhaltung (Voll- und Teilkosten)"])))));
+  m.append(el("div", { style: "height:16px" }));
+  m.append(el("div", { class: "grid2" },
+    card("Ziele der Geschäftsleitung", ul(["Bessere Organisationsstruktur und Abläufe", "Bessere Führungszahlen, Leistungsgrad der Abteilungen (BSC)", "Rationalisierung der Administration", "Optimierung des Personalbestands", "Bessere Lieferbereitschaft (Fahrzeuge, Ersatzteile)", "Bessere Auskunft über Material, Lieferanten, Kundenfahrzeuge", "Aussagefähige Kalkulation für Partner", "Gezielte Werbung (Web, Events)", "Effizienter IT-Einsatz mit bestehenden, erprobten Lösungen"])),
+    card("Einführungsprioritäten ERP", el("ol", {}, ...["FIBU inkl. Debitoren/Kreditoren", "Auftragsabwicklung (Bestellung bis Auslieferung)", "Marketing / CRM", "Fertigungs- und Montageplanung (PPS)", "Einkauf und Materialwirtschaft", "Personaladministration und Lohn", "CAD mit mehrstufiger Stückliste", "Betriebsbuchhaltung (BAB), Voll-/Teilkosten"].map(x => el("li", {}, x))))));
+  m.append(el("p", { class: "src", style: "margin-top:12px" }, "Quelle: SIB, Fallstudie Scooty GmbH (Auftrag 0, V1.0). Zahlen in der Doku mit dieser Quelle angeben."));
+}
 function viewInfos(m) {
-  m.append(...header("Rahmenbedingungen", "Vorgaben & Infos", "Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen."));
-  m.append(el("div", { class: "card", style: "margin-bottom:16px", html: `<h3>Fallstudie Scooty GmbH</h3>
-    <div class="info-grid" style="gap:24px"><div><b>Ziele der Geschäftsleitung</b><ul>
-    <li>Bessere Organisationsstruktur und Abläufe</li><li>Bessere Führungszahlen (BSC)</li><li>Rationalisierung der Administration</li>
-    <li>Optimierung Personalbestand</li><li>Bessere Lieferbereitschaft (Fahrzeuge, Ersatzteile)</li><li>Bessere Auskunft über Material, Lieferanten, Kundenfahrzeuge</li>
-    <li>Aussagefähige Kalkulation für Partner</li><li>Gezielte Werbung (Web, Events)</li><li>Effizienter IT-Einsatz mit erprobten Lösungen</li></ul></div>
-    <div><b>Einführungsprioritäten ERP</b><ol>
-    <li>FIBU inkl. Debitoren/Kreditoren</li><li>Auftragsabwicklung (Bestellung bis Auslieferung)</li><li>Marketing / CRM</li><li>Fertigungs- und Montageplanung (PPS)</li>
-    <li>Einkauf und Materialwirtschaft</li><li>Personaladministration und Lohn</li><li>CAD mit mehrstufiger Stückliste</li><li>Betriebsbuchhaltung (BAB), Voll-/Teilkosten</li></ol></div></div>` }));
+  m.append(...header("Rahmenbedingungen", "Vorgaben & Abgabe", "Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen."));
+  m.append(infoTabs("infos"));
   m.append(el("div", { class: "info-grid" },
     el("div", { class: "card", html: `<h3>Was wir abgeben</h3>
       <table class="tbl"><tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
@@ -1585,6 +1650,7 @@ function render() {
   else if (r.view === "abgabe") viewAbgabe(m);
   else if (r.view === "wuerdigungen") viewAppraisals(m);
   else if (r.view === "infos") viewInfos(m);
+  else if (r.view === "fallstudie") viewFallstudie(m);
   else if (r.view === "bewertung") viewRating(m);
   else if (r.view === "notizen") viewNotes(m);
   else if (r.view === "fragen") { m.append(...header("Gruppe", "Offene Fragen", "Fragen an den Dozenten und Dinge, die wir in der Gruppe klären müssen. Mit «✓ Geklärt» die Antwort festhalten.")); m.append(el("div", { class: "card", id: "fragen" }, questionsBlock())); }
