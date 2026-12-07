@@ -125,6 +125,12 @@
   .cfact b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 22px; }
   .cfact span { color: var(--muted); font-size: 12px; }
   @media (max-width: 900px) { .company { grid-template-columns: 1fr 1fr; } .company > div:first-child { grid-column: 1 / -1; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--beige-3); background: #fff; color: var(--ink); cursor: pointer; }
+  .chip:hover { border-color: var(--gold); }
+  .chip.on { background: var(--black); color: var(--beige); border-color: var(--black); }
+  .person.idle { opacity: .6; }
+  select.who { max-width: 150px; padding: 6px 9px; font-size: 13px; }
   /* To-dos */
   .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
@@ -260,6 +266,7 @@ const CHAPTERS = [
   { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat",
     scooty: ["Bezug zu den Zielen der GL herstellen: Abläufe, Führungszahlen, Lieferbereitschaft, Rationalisierung, effizienter IT-Einsatz"] },
 ];
+const MEMBERS = ["Seraina", "Irene", "Adna", "Lejla", "Nino"];
 const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
 const STATUS_COLOR = { "Offen": "var(--open)", "In Arbeit": "var(--prog)", "Review": "var(--rev)", "Fertig": "var(--ok)" };
@@ -339,6 +346,24 @@ function field(node, key, delay = 600) {
     node.addEventListener(ev, () => { setVal(key, node.value, ev === "change" ? 0 : delay); if (ev === "change") afterChange(); });
   }
   return node;
+}
+function chipField(key) {
+  const box = el("div", { class: "chips" });
+  box.dataset.chips = key;
+  const sel = () => (S(key) || "").split(",").map(x => x.trim()).filter(Boolean);
+  const paint = () => { const cur = sel(); box.querySelectorAll("button").forEach(b => b.classList.toggle("on", cur.includes(b.dataset.name))); };
+  MEMBERS.forEach(name => box.append(el("button", { type: "button", class: "chip", "data-name": name, onclick: () => {
+    const cur = sel(); const next = cur.includes(name) ? cur.filter(x => x !== name) : MEMBERS.filter(x => cur.includes(x) || x === name);
+    setVal(key, next.join(", ")); paint(); } }, name)));
+  box.paint = paint; paint();
+  return box;
+}
+function memberSelect(key, emptyLabel, extra = []) {
+  const s2 = el("select", { class: "who" });
+  s2.append(el("option", { value: "" }, emptyLabel));
+  [...extra, ...MEMBERS].forEach(n => s2.append(el("option", { value: n }, n)));
+  const v = S(key); if (v && ![...extra, ...MEMBERS].includes(v)) s2.append(el("option", { value: v }, v));
+  return field(s2, key);
 }
 function afterChange() { if (route().view === "todos") updateTodoBits(); }
 const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" });
@@ -444,10 +469,10 @@ function viewDashboard(m) {
   CHAPTERS.forEach(c => (S(`${c.id}.who`) || "").split(/[,&\/+]| und /).map(x => x.trim()).filter(Boolean)
     .forEach(p => { (byPerson[p] ||= []).push(c); }));
   const people = el("div", { class: "people" });
-  const names = Object.keys(byPerson).sort();
-  if (!names.length) people.append(el("div", { class: "empty" }, "Noch niemand eingetragen. Öffnet ein Thema links und tragt euch ein."));
-  names.forEach(p => { const cs = byPerson[p], f = cs.filter(c => chStatus(c) === "Fertig").length;
-    people.append(el("div", { class: "person" }, el("b", {}, p), `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig`)); });
+  const names = [...MEMBERS, ...Object.keys(byPerson).filter(p => !MEMBERS.includes(p))];
+  names.forEach(p => { const cs = byPerson[p] || [], f = cs.filter(c => chStatus(c) === "Fertig").length;
+    const role = ROLES.find((r, i) => S(`m${i + 1}.name`) === p);
+    people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p + (role ? " · " + role : "")), cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema")); });
 
   // Würdigungen
   const apr = el("div", { class: "apr-row" });
@@ -473,7 +498,7 @@ function viewChapter(m, id) {
   const sel = el("select"); STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
   m.append(el("div", { class: "card" },
     el("div", { class: "row3" },
-      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Verantwortlich"), field(el("input", { type: "text", placeholder: "Name(n), mit Komma getrennt" }), `${c.id}.who`)),
+      el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Verantwortlich (antippen)"), chipField(`${c.id}.who`)),
       el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Status"), field(sel, `${c.id}.status`)),
       el("div", {}, el("label", { class: "f", style: "margin-top:0" }, "Fertig bis"), field(el("input", { type: "date" }), `${c.id}.due`))),
     el("label", { class: "f" }, "Notizen, Ideen, Links"),
@@ -493,7 +518,7 @@ function viewTodos(m) {
       const tx = el("div", { class: "t" }, el("span", {}, t.text), t.hint ? el("small", {}, t.hint) : null);
       card.append(el("label", { class: "todo", id: "row-" + t.id },
         field(el("input", { type: "checkbox" }), `${t.id}.done`), tx,
-        field(el("input", { type: "text", class: "who", placeholder: "Wer?" }), `${t.id}.who`)));
+        memberSelect(`${t.id}.who`, "Wer?", ["Alle"])));
     });
     cols.append(card);
   });
@@ -516,7 +541,7 @@ function viewAppraisals(m) {
     const ck = (lbl, key) => el("label", {}, field(el("input", { type: "checkbox" }), `${k}.${key}`), lbl);
     g.append(el("div", { class: "card" },
       el("div", { class: "eyebrow", style: "margin-bottom:2px" }, "Rolle"), el("div", { class: "serif", style: "font-size:20px;margin-bottom:6px" }, ROLES[i - 1]),
-      el("label", { class: "f" }, "Name"), field(el("input", { type: "text", placeholder: `Wer übernimmt ${ROLES[i - 1]}?` }), `${k}.name`),
+      el("label", { class: "f" }, "Wer übernimmt diese Rolle?"), memberSelect(`${k}.name`, "– bitte wählen –"),
       el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Ausblick · Mehrwert …" }), `${k}.text`, 1000),
       el("div", { class: "checks" }, ck("Eingereicht", "submitted"), ck("In KTA", "inKta"), ck("In Präsentation", "inPres"))));
   }
@@ -572,6 +597,7 @@ function softRefresh() {
     else if (n.tagName === "SELECT") n.value = v || n.options[0].value;
     else n.value = v ?? "";
   });
+  document.querySelectorAll("[data-chips]").forEach(b => b.paint && b.paint());
   if (r.view === "todos") updateTodoBits();
 }
 
