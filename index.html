@@ -206,6 +206,8 @@
   .ablage b { display: block; } .ablage small { display: block; color: var(--muted); font-size: 13px; }
   .ablage-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--black); color: var(--gold); display: grid; place-content: center; font-size: 18px; flex: none; }
   .notes-card { margin-top: 18px; }
+  .btag { font-size: 11px; font-weight: 600; background: var(--black); color: var(--beige); border-radius: 5px; padding: 1px 6px; margin-right: 6px; }
+  .blocksel { flex: 0 0 150px !important; min-width: 0 !important; }
   .nform { background: var(--beige); border-radius: 10px; padding: 12px; margin: 4px 0 10px; display: flex; flex-direction: column; gap: 8px; }
   .nform-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .nform-row select { flex: 1; min-width: 140px; }
@@ -830,6 +832,8 @@ async function downloadFile(f, btn) {
   btn.textContent = old;
 }
 const readB64 = file => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = rej; fr.readAsDataURL(file); });
+const BLOCKS = ["Block 1", "Block 2", "Block 3", "Block 4", "Block 5", "Block 6"];
+let LAST_BLOCK = "";
 const NOTE_DRAFT = {};
 function noteForm(fixedTopic) {
   const key = fixedTopic || "_all";
@@ -838,6 +842,8 @@ function noteForm(fixedTopic) {
   who.value = d.who; who.addEventListener("change", () => d.who = who.value);
   const topicSel = fixedTopic ? null : el("select", {}, ...TOPICS.map(([id, n]) => el("option", { value: id }, n)));
   if (topicSel) { topicSel.value = d.topic; topicSel.addEventListener("change", () => d.topic = topicSel.value); }
+  const blockSel = el("select", { class: "blocksel" }, el("option", { value: "" }, "Block wählen *"), ...BLOCKS.map(b => el("option", { value: b }, b)));
+  blockSel.value = d.block || LAST_BLOCK; blockSel.addEventListener("change", () => { d.block = blockSel.value; LAST_BLOCK = blockSel.value; });
   const txt = el("textarea", { placeholder: "Was wurde im Unterricht gesagt? Wichtige Punkte, Tipps des Dozenten …", style: "min-height:80px" });
   txt.value = d.text; txt.addEventListener("input", () => d.text = txt.value);
   const file = el("input", { type: "file", class: "fileinp" });
@@ -846,6 +852,7 @@ function noteForm(fixedTopic) {
   btn.addEventListener("click", async () => {
     const f = file.files[0]; const text = txt.value.trim();
     if (!who.value) { msg.textContent = "Bitte Namen wählen."; return; }
+    if (!blockSel.value) { msg.textContent = "Bitte den Block wählen."; blockSel.focus(); return; }
     if (!text && !f) { msg.textContent = "Text oder Datei fehlt."; return; }
     if (f && f.size > 5 * 1048576) { msg.textContent = "Datei ist grösser als 5 MB."; return; }
     btn.disabled = true; msg.textContent = f ? "Lädt hoch …" : "";
@@ -855,8 +862,8 @@ function noteForm(fixedTopic) {
     try {
       if (f) { await rpc("add_file", { pw: PW, fid: id, ftopic: topic, fname: f.name, fmime: f.type || "", fwho: who.value, fdata: await readB64(f) });
         meta = { id, name: f.name, size: f.size, mime: f.type || "" }; }
-      setVal("n." + id, { topic, who: who.value, text, ts: Date.now(), file: meta });
-      NOTE_DRAFT[key] = { who: who.value, text: "", topic };
+      setVal("n." + id, { topic, block: blockSel.value, who: who.value, text, ts: Date.now(), file: meta });
+      NOTE_DRAFT[key] = { who: who.value, text: "", topic, block: blockSel.value };
       txt.value = ""; file.value = ""; msg.textContent = "Gespeichert ✓";
       document.querySelectorAll("[data-notes]").forEach(b => b.paint && b.paint()); renderNav();
     } catch (e) {
@@ -865,13 +872,13 @@ function noteForm(fixedTopic) {
     btn.disabled = false;
   });
   return el("div", { class: "nform" },
-    el("div", { class: "nform-row" }, who, topicSel), txt,
+    el("div", { class: "nform-row" }, blockSel, who, topicSel), txt,
     el("div", { class: "nform-row" }, el("label", { class: "filelbl" }, "Datei (optional, max. 5 MB)", file), btn), msg);
 }
 function noteItem(n, showTopic) {
   const date = n.ts ? new Date(n.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" }) : "";
   const item = el("div", { class: "note" },
-    el("div", { class: "note-meta" }, el("b", {}, n.who || "?"), " · " + date,
+    el("div", { class: "note-meta" }, n.block ? el("span", { class: "btag" }, n.block) : null, el("b", {}, n.who || "?"), " · " + date,
       showTopic ? el("a", { class: "qtag", href: n.topic && n.topic !== "allg" ? "#k/" + n.topic : "#notizen", style: "margin-left:6px;text-decoration:none" }, topicName(n.topic)) : null),
     n.text ? el("div", { class: "note-text" }, n.text) : null);
   const actions = el("div", { class: "note-actions" });
@@ -895,18 +902,20 @@ function notesCard(topic) {
     el("div", { class: "card-head" }, el("h3", {}, "Notizen aus dem Unterricht"), el("a", { href: "#notizen", class: "card-link" }, "Alle Notizen →")),
     noteForm(topic), notesList(() => n => n.topic === topic, false));
 }
-let NOTE_FILTER = { who: "", topic: "" };
+let NOTE_FILTER = { who: "", topic: "", block: "" };
 function viewNotes(m) {
   m.append(...header("Unterricht", "Unterrichtsnotizen", "Notizen und Unterlagen aus dem Unterricht. Am besten direkt beim passenden Thema erfassen, hier seht ihr alle zusammen."));
   const fw = el("select", {}, el("option", { value: "" }, "Alle Personen"), ...MEMBERS.map(n => el("option", { value: n }, n)));
   const ft = el("select", {}, el("option", { value: "" }, "Alle Themen"), ...TOPICS.map(([id, n]) => el("option", { value: id }, n)));
-  fw.value = NOTE_FILTER.who; ft.value = NOTE_FILTER.topic;
-  const list = notesList(() => n => (!NOTE_FILTER.who || n.who === NOTE_FILTER.who) && (!NOTE_FILTER.topic || n.topic === NOTE_FILTER.topic), true);
+  const fb = el("select", {}, el("option", { value: "" }, "Alle Blöcke"), ...BLOCKS.map(b => el("option", { value: b }, b)));
+  fw.value = NOTE_FILTER.who; ft.value = NOTE_FILTER.topic; fb.value = NOTE_FILTER.block;
+  const list = notesList(() => n => (!NOTE_FILTER.who || n.who === NOTE_FILTER.who) && (!NOTE_FILTER.topic || n.topic === NOTE_FILTER.topic) && (!NOTE_FILTER.block || n.block === NOTE_FILTER.block), true);
+  fb.addEventListener("change", () => { NOTE_FILTER.block = fb.value; list.paint(); });
   fw.addEventListener("change", () => { NOTE_FILTER.who = fw.value; list.paint(); });
   ft.addEventListener("change", () => { NOTE_FILTER.topic = ft.value; list.paint(); });
   m.append(el("div", { class: "notes-grid" },
     el("div", { class: "card" }, el("h3", {}, "Neue Notiz"), noteForm(null)),
-    el("div", { class: "card" }, el("div", { class: "card-head" }, el("h3", {}, "Alle Notizen"), el("div", { class: "nfilter" }, fw, ft)), list)));
+    el("div", { class: "card" }, el("div", { class: "card-head" }, el("h3", {}, "Alle Notizen"), el("div", { class: "nfilter" }, fb, fw, ft)), list)));
 }
 
 // ---- Offene Fragen ----
