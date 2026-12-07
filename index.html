@@ -351,6 +351,22 @@
   .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
   .grid2 > .fold, .grid2 > .card { margin-bottom: 0; } .grid2 > div > .fold { margin-bottom: 10px; }
   @media (max-width: 900px) { .chtop, .grid2 { grid-template-columns: 1fr; } }
+  .dash-top { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 16px; margin-bottom: 16px; align-items: stretch; }
+  .dash-top .kpi { margin: 0; }
+  .dash2 .list a { color: inherit; text-decoration: none; } .dash2 .list a:hover b { text-decoration: underline; }
+  .prog3 { display: flex; flex-direction: column; gap: 12px; }
+  .prog3 a { display: grid; grid-template-columns: 1fr 120px 44px; gap: 10px; align-items: center; text-decoration: none; color: inherit; font-size: 14px; } .prog3 b { text-align: right; }
+  .mbar { display: block; height: 6px; background: var(--beige-2); border-radius: 99px; overflow: hidden; } .mbar i { display: block; height: 100%; background: var(--ok); }
+  .quick { display: flex; flex-direction: column; gap: 10px; } .quick .ppt.big { margin: 0; }
+  .chl { display: grid; grid-template-columns: 24px minmax(0, 1fr) 110px 90px 70px 78px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--beige-2); text-decoration: none; color: inherit; font-size: 14px; }
+  .chl .n { color: var(--gold); font-weight: 600; font-size: 12px; } .chl .who { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chl .pill { justify-self: end; } .chl:hover .tt { text-decoration: underline; }
+  .pp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .ppl { display: flex; gap: 10px; align-items: center; text-decoration: none; color: inherit; background: var(--beige); border-radius: 10px; padding: 9px 11px; position: relative; }
+  .ppl .av { width: 28px; height: 28px; flex: none; } .ppl small { display: block; font-size: 11.5px; color: var(--muted); } .ppl b { font-size: 14px; }
+  .wok { position: absolute; top: 6px; right: 8px; font-size: 10px; color: var(--ok); }
+  @media (max-width: 1100px) { .dash-top { grid-template-columns: 1fr 1fr; } .pp { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 700px) { .dash-top, .pp { grid-template-columns: 1fr; } .chl { grid-template-columns: 24px 1fr 78px; } .chl .who, .chl .mbar, .chl > .muted { display: none; } }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -927,93 +943,61 @@ function viewDashboard(m) {
   const days = daysUntil(DEADLINE);
   const totalSpan = (new Date(DEADLINE) - new Date(START)) / 86400000;
   const elapsed = Math.min(1, Math.max(0, 1 - days / totalSpan));
-  const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
-  CHAPTERS.forEach(c => counts[chStatus(c)]++);
-  const score = (counts["Fertig"] + counts["Review"] * 0.75 + counts["In Arbeit"] * 0.4) / CHAPTERS.length;
-  const td = ALL_TODOS.filter(isDone).length;
-  const members = MEMBERS.map(name => ({ name, sub: S(`p.${name}.inKta`) }));
-  const subCount = members.filter(m => m.sub).length;
+  const tl = allTasks().filter(t => /\.chk\./.test(t.done)), tdone = tl.filter(t => S(t.done)).length;
+  const chDone = CHAPTERS.filter(c => chStatus(c) === "Fertig").length, wd = MEMBERS.filter(n => S(`p.${n}.inKta`)).length;
+  const bar = (v, max) => el("span", { class: "mbar" }, el("i", { style: `width:${max ? v / max * 100 : 0}%` }));
+  m.append(...header("Übersicht · Fallstudie " + COMPANY.name, "Wo wir stehen"));
 
-  m.append(...header("Übersicht · Fallstudie " + COMPANY.name, "Wo wir stehen", "Wir sind die IT-Leitung der Scooty GmbH: IT neu definieren, integrierte ERP-Lösung inkl. CRM, und dem Verwaltungsrat präsentieren."));
-  m.append(el("div", { class: "company" },
-    el("div", {}, el("span", { class: "eyebrow" }, "Unser Unternehmen"), el("div", { class: "cname serif" }, COMPANY.name), el("div", { class: "ctag" }, COMPANY.tagline)),
-    ...COMPANY.facts.map(([k, v]) => el("div", { class: "cfact" }, el("b", {}, v), el("span", {}, k)))));
-  m.append(el("div", { class: "actions-row" }, pptButton(true) || el("div"), meetingCompact()));
+  // Reihe 1: Zeit · Fortschritt · Schnellzugriff
+  const fu = finalUrl();
+  m.append(el("div", { class: "dash-top" },
+    el("div", { class: "card dark kpi" }, el("h3", {}, "Bis zur Abgabe"),
+      el("div", { class: "big" }, String(Math.max(0, days)), el("small", {}, " Tage")),
+      el("div", { class: "lbl" }, `Upload StudyHub am ${fmtDate(DEADLINE)}`),
+      el("div", { class: "timeline" }, el("i", { style: `width:${elapsed * 100}%` }))),
+    el("div", { class: "card prog3" }, el("h3", {}, "Fortschritt"),
+      el("a", { href: "#todos" }, el("span", {}, "To-dos in der PPT"), bar(tdone, tl.length), el("b", {}, `${tdone}/${tl.length}`)),
+      el("a", { href: "#todos" }, el("span", {}, "Kapitel fertig"), bar(chDone, CHAPTERS.length), el("b", {}, `${chDone}/${CHAPTERS.length}`)),
+      el("a", { href: "#wuerdigungen" }, el("span", {}, "Würdigungen in der Doku"), bar(wd, MEMBERS.length), el("b", {}, `${wd}/${MEMBERS.length}`))),
+    el("div", { class: "quick" }, pptButton(true),
+      fu ? el("a", { class: "ppt big", href: fu, target: "_blank", rel: "noopener" }, el("span", { class: "ppt-ico", style: "background:var(--ok)" }, "▤"), el("span", {}, el("b", {}, "Ablage finale PDFs"), el("small", {}, "OneDrive-Ordner")), el("span", { class: "ppt-arrow" }, "↗")) : null,
+      meetingCompact())));
 
-  m.append(el("div", { class: "kpis" },
-    el("div", { class: "card dark kpi" },
-      el("h3", {}, "Zeit bis Abgabe"),
-      el("div", { class: "big" }, days >= 0 ? String(days) : "0", el("small", {}, " Tage")),
-      el("div", { class: "lbl" }, `Upload StudyHub am ${fmtDate(DEADLINE)} · ca. ${Math.max(0, Math.floor(days / 7))} Wochen`),
-      el("div", { class: "timeline" }, el("i", { style: `width:${elapsed * 100}%` })),
-      el("div", { class: "tl-lbl" }, el("span", {}, "Start " + fmtDate(START)), el("span", {}, "Abgabe"))),
-    el("div", { class: "card dark kpi" },
-      el("h3", {}, "Gesamtfortschritt"),
-      el("div", { class: "ringrow" }, ring(score, Math.round(score * 100) + "%"),
-        el("div", { class: "lbl", style: "margin:0" }, "gewichtet nach Status der Kapitel"))),
-    el("div", { class: "card kpi" },
-      el("h3", {}, "Kapitel fertig"),
-      el("div", { class: "big" }, String(counts["Fertig"]), el("small", {}, ` / ${CHAPTERS.length}`)),
-      el("div", { class: "lbl" }, `${counts["In Arbeit"]} in Arbeit · ${counts["Review"]} im Review`)),
-    el("div", { class: "card kpi" },
-      el("h3", {}, "To-dos erledigt"),
-      el("div", { class: "big" }, String(td), el("small", {}, ` / ${ALL_TODOS.length}`)),
-      el("div", { class: "lbl" }, `Würdigungen eingereicht: ${subCount} / ${members.length}`))));
-
-  // Kapitelstatus
-  const stack = el("div", { class: "stack" });
-  for (const s of STATUSES) if (counts[s]) stack.append(el("i", { style: `width:${counts[s] / CHAPTERS.length * 100}%;background:${STATUS_COLOR[s]}`, title: `${s}: ${counts[s]}` }));
-  const legend = el("div", { class: "legend" }, ...STATUSES.map(s => el("span", {}, el("span", { class: "dot", style: `background:${STATUS_COLOR[s]}` }), `${s} ${counts[s]}`)));
-  const tbl = el("table", { class: "ch-table" });
+  // Reihe 2: Themen | Als Nächstes + Fragen
+  const tbl = el("div", { class: "chlist" });
   for (const c of CHAPTERS) {
-    const st = chStatus(c), due = S(`${c.id}.due`);
-    const dueTxt = due ? fmtDate(due) : "";
-    const late = due && daysUntil(due) < 0 && st !== "Fertig";
-    tbl.append(el("tr", { onclick: () => location.hash = "k/" + c.id },
-      el("td", { class: "n" }, c.num), el("td", {}, c.title),
-      el("td", { class: "who" }, S(`${c.id}.who`) || "–"),
-      el("td", { class: "who" + (late ? " late" : "") }, dueTxt),
-      el("td", { style: "text-align:right" }, el("span", { class: "pill " + cls(st) }, st))));
+    const st = chStatus(c), ts = tl.filter(t => t.done.startsWith(`${c.id}.chk.`)), d = ts.filter(t => S(t.done)).length;
+    const due = S(`${c.id}.due`), late = due && daysUntil(due) < 0 && st !== "Fertig";
+    tbl.append(el("a", { class: "chl", href: "#k/" + c.id },
+      el("span", { class: "n" }, c.num), el("span", { class: "tt" }, c.title),
+      el("span", { class: "who" }, S(`${c.id}.who`) || ""),
+      bar(d, ts.length),
+      el("span", { class: "muted" + (late ? " late" : ""), style: "min-width:64px;text-align:right;font-size:12px" }, due ? (late ? "überfällig" : fmtDate(due).replace(/ \d{4}$/, "")) : ""),
+      el("span", { class: "pill " + cls(st) }, st)));
   }
-
-  // Nächste Termine
-  const upcoming = CHAPTERS.filter(c => S(`${c.id}.due`) && chStatus(c) !== "Fertig")
-    .map(c => ({ c, due: S(`${c.id}.due`) })).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6);
   const ul = el("ul", { class: "list" });
   EVENTS.filter(e => daysUntil(e.date) >= 0).forEach(e => { const d = daysUntil(e.date);
-    const items = TODO_GROUPS.find(g => g.perPerson)?.items || [];
+    const items = TODO_GROUPS.find(g => g.perPerson && !g.abgabe)?.items || [];
     const readers = MEMBERS.filter(n => items.every(t => S(`${t.id}.${n}`))).length;
-    ul.append(el("li", { class: "event" },
-      el("a", { href: "#todos" }, el("b", {}, `${fmtDate(e.date)} · ${e.title}`), el("small", {}, e.note), el("small", {}, `Erledigt: ${readers} / ${MEMBERS.length} Personen`)),
-      el("span", { class: "muted" }, d === 0 ? "heute" : `in ${d} T.`))); });
-  if (!upcoming.length) ul.append(el("li", { class: "empty" }, "Noch keine «Fertig bis»-Daten bei den Themen."));
-  upcoming.forEach(({ c, due }) => { const d = daysUntil(due);
-    ul.append(el("li", {}, el("span", {}, `${c.num} ${c.title}`), el("span", { class: "muted" + (d < 0 ? " late" : "") }, d < 0 ? `${-d} T. überfällig` : d === 0 ? "heute" : `in ${d} T.`))); });
-  ul.append(el("li", {}, el("b", {}, "Abgabe StudyHub"), el("span", { class: "muted" }, `in ${days} T.`)));
-
-  // Verantwortliche
-  const byPerson = {};
-  CHAPTERS.forEach(c => (S(`${c.id}.who`) || "").split(/[,&\/+]| und /).map(x => x.trim()).filter(Boolean)
-    .forEach(p => { (byPerson[p] ||= []).push(c); }));
-  const people = el("div", { class: "people" });
-  const names = [...MEMBERS, ...Object.keys(byPerson).filter(p => !MEMBERS.includes(p))];
-  names.forEach(p => { const cs = byPerson[p] || [], f = cs.filter(c => chStatus(c) === "Fertig").length;
-    const rsel = MEMBERS.includes(p) ? field(el("select", { class: "role", title: "Rolle in der Fallstudie (optional)" },
-      el("option", { value: "" }, "Rolle (optional)"), ...ROLES.map(r => el("option", { value: r }, r))), `role.${p}`) : null;
-    people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p),
-      el("span", {}, (cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema") + (MEMBERS.includes(p) ? (S(`p.${p}.inKta`) ? " · Würdigung in Doku ✓" : "") : "")),
-      MEMBERS.includes(p) ? (st => el("a", { href: "#todos", style: "font-size:12px;color:var(--muted)", onclick: () => { TASK_FILTER = p; } }, st.total ? `Aufgaben: ${st.open} offen · ${st.done} erledigt` : "Noch keine Aufgaben zugeteilt"))(personStats(p)) : null, rsel)); });
-
-  // Würdigungen
-  const apr = el("div", { class: "apr-row" });
-  members.forEach(mm => apr.append(el("a", { href: "#wuerdigungen", class: "apr" + (mm.sub ? " ok" : ""), style: "text-decoration:none" }, (mm.sub ? "✓ " : "○ ") + mm.name)));
-
+    ul.append(el("li", {}, el("a", { href: "#todos" }, el("b", {}, e.title), el("small", { style: "display:block;color:var(--muted)" }, `${e.note} · ${readers}/${MEMBERS.length} erledigt`)),
+      el("span", { class: "muted" }, `${fmtDate(e.date).replace(/ \d{4}$/, "")} · ${d === 0 ? "heute" : "in " + d + " T."}`))); });
+  CHAPTERS.filter(c => S(`${c.id}.due`) && chStatus(c) !== "Fertig").map(c => ({ c, due: S(`${c.id}.due`) }))
+    .sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3).forEach(({ c, due }) => { const d = daysUntil(due);
+      ul.append(el("li", {}, el("a", { href: "#k/" + c.id }, `${c.num} ${c.title} fertig`), el("span", { class: "muted" + (d < 0 ? " late" : "") }, d < 0 ? `${-d} T. überfällig` : `in ${d} T.`))); });
   m.append(el("div", { class: "dash2" },
-    el("div", { class: "card" }, el("h3", {}, "Status der Themen"), stack, legend, tbl),
+    el("div", { class: "card" }, el("div", { class: "card-head" }, el("h3", {}, "Themen"), el("span", { class: "muted", style: "font-size:12px" }, "Balken = To-dos in der PPT")), tbl),
     el("div", { style: "display:flex;flex-direction:column;gap:16px" },
-      el("div", { class: "card" }, el("h3", {}, "Nächste Termine"), ul),
-      questionsCompact(),
-      el("div", { class: "card" }, el("h3", {}, "Wer macht was"), people))));
+      el("div", { class: "card" }, el("h3", {}, "Als Nächstes"), ul),
+      questionsCompact())));
+
+  // Reihe 3: Wer macht was (kompakt)
+  const pp = el("div", { class: "pp" });
+  MEMBERS.forEach(n => { const st = personStats(n), role = S(`role.${n}`);
+    pp.append(el("a", { class: "ppl", href: "#todos", onclick: () => { WHO_OPEN = n; } },
+      el("span", { class: "av", style: `background:${MCOLOR[n]}` }, n.slice(0, 2)),
+      el("span", {}, el("b", {}, n), el("small", {}, (st.total ? `${st.open} offen · ${st.done} erledigt` : "noch nichts zugeteilt") + (role ? " · " + role : ""))),
+      S(`p.${n}.inKta`) ? el("span", { class: "wok", title: "Würdigung in der Doku" }, "✎✓") : null)); });
+  m.append(el("div", { class: "card", style: "margin-top:16px" }, el("div", { class: "card-head" }, el("h3", {}, "Wer macht was"), el("a", { href: "#todos", class: "card-link" }, "Details →")), pp));
 }
 
 const TSTAT = [["", "Offen"], ["arbeit", "In Arbeit"], ["ppt", "In PPT ✓"]];
