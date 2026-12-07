@@ -1083,6 +1083,8 @@ function viewChapter(m, id) {
   m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req,
     ks.length ? el("a", { class: "req-krit", href: "#bewertung" }, "Bewertet in " + ks.map(k => `Kriterium ${k} (${RASTER[k - 1].title})`).join(", ") + " · max. 3 Punkte →") : null));
   const top = el("div", { class: "foldtop" });
+  ks.filter(k => TIPPS[k]).forEach(k => top.append(fold(`Tipps für 3 Punkte · Kriterium ${k}: ${RASTER[k - 1].title}`, null,
+    el("ul", {}, ...TIPPS[k].map(x => el("li", {}, x))), el("a", { class: "src", href: "#bewertung", style: "display:block" }, "Ganzes Raster auf der Seite Bewertung →"))));
   const th = THEORIE[c.id];
   if (th) top.append(fold(`Theorie aus dem Unterricht (${th.blocks})`, null, el("ul", {}, ...th.items.map(x => el("li", {}, x))),
     el("div", { class: "src" }, "Quelle: SIB-Folien Wirtschaftsinformatik. Modelle in der Doku beim Namen nennen.")));
@@ -1218,6 +1220,7 @@ function viewAppraisals(m) {
         el("li", {}, el("b", {}, "Mehrwert"), " der ICT-Strategie für die Scooty GmbH"),
         el("li", {}, el("b", {}, "Kurzer Ausblick")))),
     el("a", { class: "wue-krit", href: "#bewertung" }, el("small", {}, "Bewertet in"), el("b", {}, "Kriterium 9"), el("small", {}, "max. 3 Punkte →"))));
+  if (TIPPS[9]) m.append(fold("Tipps für 3 Punkte · Kriterium 9: Kritische Würdigung", null, el("ul", {}, ...TIPPS[9].map(x => el("li", {}, x)))));
   const list = el("div", { class: "card wue-list" }, el("div", { class: "card-head" }, el("h3", {}, "Stand pro Person"), el("span", { class: "muted" }, `${done} von ${MEMBERS.length} in der Doku`)));
   MEMBERS.forEach(name => {
     const k = `p.${name}`, open = WUE_OPEN === name;
