@@ -116,6 +116,15 @@
   .btn:hover { border-color: var(--gold); }
   .btn.primary { background: var(--black); color: var(--beige); border-color: var(--black); }
 
+  .scooty { margin-bottom: 18px; border-left: 4px solid var(--gold); }
+  .scooty ul { margin: 0; padding-left: 20px; } .scooty li { margin: 5px 0; }
+  .company { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 1px; background: var(--beige-3); border: 1px solid var(--beige-3); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+  .company > div { background: var(--paper); padding: 16px 18px; }
+  .company .cname { font-size: 26px; line-height: 1.1; margin-top: 2px; }
+  .company .ctag { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .cfact b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 22px; }
+  .cfact span { color: var(--muted); font-size: 12px; }
+  @media (max-width: 900px) { .company { grid-template-columns: 1fr 1fr; } .company > div:first-child { grid-column: 1 / -1; } }
   /* To-dos */
   .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
@@ -183,7 +192,7 @@
   <button class="menu-btn" id="menuBtn">☰ Themen</button>
   <aside id="side">
     <div class="brand">
-      <small>Transferaufgabe HF</small>
+      <small>Fallstudie Scooty GmbH</small>
       <h1>TA Informatik</h1>
     </div>
     <div class="nav" id="nav"></div>
@@ -203,18 +212,55 @@ const DEADLINE = "2027-05-11";
 const START = "2026-12-07";
 
 // ---- Struktur (Änderungen nur hier im Code) ----
+const COMPANY = {
+  name: "Scooty GmbH",
+  tagline: "Hersteller von E-Scootern · Ziel: neue ERP-Lösung inkl. CRM",
+  facts: [["Mitarbeitende", "30"], ["Einheiten/Jahr", "ca. 10'000"], ["Umsatz (CHF)", "≈ 7 Mio."], ["Umsatz im Inland", "90 %"]],
+};
 const CHAPTERS = [
-  { id: "c01", num: "01", title: "Unternehmen", req: "Vorstellung und Unternehmensstrategie" },
-  { id: "c02", num: "02", title: "ICT-Strategie", req: "6 Teilstrategien mit Begründung: Infrastruktur, Sourcing, Applikationen, Innovation, Investment, IT-Security" },
-  { id: "c03a", num: "03", title: "Service-Katalog", req: "8 Services: Bezeichnung, Typ, Mengengerüst, Ausprägungen, Verantwortung, Elemente" },
-  { id: "c03b", num: "03", title: "Digitaler Service", req: "1 Service im Detail: Inhalt, Elemente, Support, Verantwortung" },
-  { id: "c03c", num: "03", title: "Strategische Applikation", req: "1 App/Suite: Services, Komponenten, Betrieb, Verantwortung" },
-  { id: "c04a", num: "04", title: "Risikoanalyse", req: "5 Risiken: Gefahr, Beschreibung, Wahrscheinlichkeit/Auswirkung, Massnahmen" },
-  { id: "c04b", num: "04", title: "Risiko-Matrix", req: "Vor und nach den Massnahmen, mit Begründung" },
-  { id: "c05", num: "05", title: "Datenschutz", req: "5 Massnahmen: Gefahr, Risiko, Wahrscheinlichkeit/Auswirkung, Massnahme und Effekt, Kosten" },
-  { id: "c06", num: "06", title: "Infrastruktur", req: "Elemente, Sourcing, Begründung, Schema" },
-  { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat" },
+  { id: "c01", num: "01", title: "Unternehmen", req: "Vorstellung und Unternehmensstrategie",
+    scooty: ["Startup von drei Freunden, Startkapital und Räume von der Landmaschinen-Werkstatt der Familie Schwarzenbach",
+      "E-Scooter-Hersteller: 30 Mitarbeitende, ca. 10'000 Einheiten/Jahr, knapp 7 Mio. CHF Umsatz, 90 % Inland",
+      "Neues Produkt «e-Scooty» (Kick Scooter, 25 km/h, 40 km Reichweite, VP 779 CHF), Nachfrage riesig",
+      "Langfristige Wachstumsstrategie: Zubehör, neue nahe Geschäftsfelder, B2C und zunehmend B2B (Vertrag mit Galaxus)",
+      "Organisation: Geschäftsleitung, Marketing und Vertrieb, Produktion, Qualitätsmanagement (ISO 9001), Administration"] },
+  { id: "c02", num: "02", title: "ICT-Strategie", req: "6 Teilstrategien mit Begründung: Infrastruktur, Sourcing, Applikationen, Innovation, Investment, IT-Security",
+    scooty: ["Ausgangslage: jede Abteilung mit eigenen Tools, viel Papier, Medienbrüche führen zu Fehlern",
+      "Ziel der GL: integrierte ERP-Lösung inkl. CRM, basierend auf bestehenden, erprobten Lösungen",
+      "Applikationen: Einführungsprioritäten FIBU → Auftragsabwicklung → CRM → PPS → Einkauf/Material → Lohn → CAD/Stücklisten → BAB",
+      "Sourcing: heute 1 Informatiker (Poweruser) + bewährter externer Dienstleister",
+      "Innovation: mobile Nutzung aller Daten (Smartphone/Tablet), externes Kanban mit Lieferanten, Beleg-Scanning",
+      "Ziele: bessere Führungszahlen (BSC), Lieferbereitschaft, Rationalisierung der Administration"] },
+  { id: "c03a", num: "03", title: "Service-Katalog", req: "8 Services: Bezeichnung, Typ, Mengengerüst, Ausprägungen, Verantwortung, Elemente",
+    scooty: ["Ideen für die 8 Services aus den Einführungsprioritäten: Finanzbuchhaltung, Auftragsabwicklung, CRM, PPS, Einkauf/Materialwirtschaft, Lohn/Personal, CAD/Stücklisten, Kostenrechnung (BAB)",
+      "Weitere Kandidaten: Arbeitsplatz/Mobile Devices, Lager-App «Materialbewirtschaftung», Webshop/B2B-Schnittstelle",
+      "Mengengerüst aus der Fallstudie: 30 MA, ca. 10'000 Einheiten/Jahr, ca. 1'500 Buchungen/Monat, ca. 30 Monatslöhne, Montage-Lose 200–300"] },
+  { id: "c03b", num: "03", title: "Digitaler Service", req: "1 Service im Detail: Inhalt, Elemente, Support, Verantwortung",
+    scooty: ["Mögliche Kandidaten: B2B-Bestellanbindung (z.B. Galaxus), digitales externes Kanban für Normteile, automatische Zahlungsverarbeitung mit QR-Rechnung, Beleg-Scanning in der Kreditorenbuchhaltung",
+      "Problem heute: Lieferantenrechnungen bleiben liegen, Zahlungsfristen in Excel, Preismutationen von Hand"] },
+  { id: "c03c", num: "03", title: "Strategische Applikation", req: "1 App/Suite: Services, Komponenten, Betrieb, Verantwortung",
+    scooty: ["Naheliegend: die neue ERP-Suite inkl. CRM",
+      "Anforderungen: OR/IFRS/MwSt.-konform, QR-Rechnung, Budget- und Vorjahreswerte, mehrstufige Stücklisten (Schnittstelle CAD «CADETT»), mehrere Lagerorte, mobiler Zugriff, integrierte BAB (Voll-/Teilkosten)"] },
+  { id: "c04a", num: "04", title: "Risikoanalyse", req: "5 Risiken: Gefahr, Beschreibung, Wahrscheinlichkeit/Auswirkung, Massnahmen",
+    scooty: ["Ansatzpunkte: Abhängigkeit von 1 Informatiker und dem externen Dienstleister (Know-how)",
+      "Fehler durch Medienbrüche und manuelle Eingaben",
+      "Risiken des ERP-Einführungsprojekts (Datenmigration, Akzeptanz, Kosten)",
+      "Cyberangriff/Ransomware, Datenverlust, Ausfall Produktion (Komax-Anlage, Steuergeräte-Programmierung)",
+      "Lieferengpässe / Lieferbereitschaft bei hoher Nachfrage"] },
+  { id: "c04b", num: "04", title: "Risiko-Matrix", req: "Vor und nach den Massnahmen, mit Begründung",
+    scooty: ["Die 5 Risiken aus der Risikoanalyse vor und nach den Massnahmen einordnen"] },
+  { id: "c05", num: "05", title: "Datenschutz", req: "5 Massnahmen: Gefahr, Risiko, Wahrscheinlichkeit/Auswirkung, Massnahme und Effekt, Kosten",
+    scooty: ["Personal- und Lohndaten (ca. 30 MA), Kundendaten aus B2C/CRM, Daten von Partnern (Galaxus)",
+      "Mobile Geräte der GL mit Zugriff auf alle Daten",
+      "Berechtigungen: heute nur Lohnprogramme mit differenzierten Passwörtern geregelt",
+      "Gesetzlicher Rahmen: Schweizer DSG"] },
+  { id: "c06", num: "06", title: "Infrastruktur", req: "Elemente, Sourcing, Begründung, Schema",
+    scooty: ["Heute: klassische Sterntopologie, 1 Informatiker, externer Dienstleister",
+      "Zu berücksichtigen: mobiler Zugriff, ERP (Cloud oder On-Premises), Produktionsanlagen (Komax, Testlinie), Lager, Scanner für Belege"] },
+  { id: "c07", num: "07", title: "Abschluss und Empfehlungen", req: "Fazit und Empfehlungen an den Verwaltungsrat",
+    scooty: ["Bezug zu den Zielen der GL herstellen: Abläufe, Führungszahlen, Lieferbereitschaft, Rationalisierung, effizienter IT-Einsatz"] },
 ];
+const ROLES = ["Geschäftsleitung", "Administration", "Marketing", "Produktion", "Qualität"];
 const STATUSES = ["Offen", "In Arbeit", "Review", "Fertig"];
 const STATUS_COLOR = { "Offen": "var(--open)", "In Arbeit": "var(--prog)", "Review": "var(--rev)", "Fertig": "var(--ok)" };
 const TODO_GROUPS = [
@@ -234,7 +280,6 @@ const TODO_GROUPS = [
     { id: "u3", text: "Upload geprüft", hint: "Jede Person selbst" },
   ]},
 ];
-const MEMBER_SLOTS = 5;
 const ALL_TODOS = TODO_GROUPS.flatMap(g => g.items);
 
 // ---- Daten ----
@@ -341,10 +386,13 @@ function viewDashboard(m) {
   CHAPTERS.forEach(c => counts[chStatus(c)]++);
   const score = (counts["Fertig"] + counts["Review"] * 0.75 + counts["In Arbeit"] * 0.4) / CHAPTERS.length;
   const td = ALL_TODOS.filter(t => S(`${t.id}.done`)).length;
-  const members = [...Array(MEMBER_SLOTS)].map((_, i) => ({ name: S(`m${i + 1}.name`), sub: S(`m${i + 1}.submitted`) })).filter(m => m.name);
+  const members = ROLES.map((role, i) => ({ role, name: S(`m${i + 1}.name`), sub: S(`m${i + 1}.submitted`) })).filter(m => m.name);
   const subCount = members.filter(m => m.sub).length;
 
-  m.append(...header("Übersicht", "Wo wir stehen", "IT-Leitung unserer Projektwerkstatt-Firma: IT neu definieren und dem Verwaltungsrat präsentieren."));
+  m.append(...header("Übersicht · Fallstudie " + COMPANY.name, "Wo wir stehen", "Wir sind die IT-Leitung der Scooty GmbH: IT neu definieren, integrierte ERP-Lösung inkl. CRM, und dem Verwaltungsrat präsentieren."));
+  m.append(el("div", { class: "company" },
+    el("div", {}, el("span", { class: "eyebrow" }, "Unser Unternehmen"), el("div", { class: "cname serif" }, COMPANY.name), el("div", { class: "ctag" }, COMPANY.tagline)),
+    ...COMPANY.facts.map(([k, v]) => el("div", { class: "cfact" }, el("b", {}, v), el("span", {}, k)))));
 
   m.append(el("div", { class: "kpis" },
     el("div", { class: "card dark kpi" },
@@ -404,7 +452,7 @@ function viewDashboard(m) {
   // Würdigungen
   const apr = el("div", { class: "apr-row" });
   if (!members.length) apr.append(el("div", { class: "empty" }, "Noch keine Namen eingetragen."));
-  members.forEach(mm => apr.append(el("span", { class: "apr" + (mm.sub ? " ok" : "") }, (mm.sub ? "✓ " : "○ ") + mm.name)));
+  members.forEach(mm => apr.append(el("span", { class: "apr" + (mm.sub ? " ok" : "") }, (mm.sub ? "✓ " : "○ ") + mm.name + " · " + mm.role)));
 
   m.append(el("div", { class: "dash2" },
     el("div", { class: "card" }, el("h3", {}, "Status der Themen"), stack, legend, tbl),
@@ -420,6 +468,8 @@ function viewChapter(m, id) {
   const c = CHAPTERS[i];
   m.append(...header(`Kapitel ${c.num}`, c.title));
   m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Was rein muss"), c.req));
+  if (c.scooty) m.append(el("div", { class: "card scooty" }, el("h3", {}, "Bezug zur Fallstudie Scooty GmbH"),
+    el("ul", {}, ...c.scooty.map(x => el("li", {}, x)))));
   const sel = el("select"); STATUSES.forEach(s => sel.append(el("option", { value: s }, s)));
   m.append(el("div", { class: "card" },
     el("div", { class: "row3" },
@@ -459,13 +509,14 @@ function updateTodoBits() {
 }
 
 function viewAppraisals(m) {
-  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt eine eigene: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
+  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person übernimmt eine Rolle in der Scooty GmbH und schreibt eine eigene Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
   const g = el("div", { class: "apr-grid" });
-  for (let i = 1; i <= MEMBER_SLOTS; i++) {
+  for (let i = 1; i <= ROLES.length; i++) {
     const k = `m${i}`;
     const ck = (lbl, key) => el("label", {}, field(el("input", { type: "checkbox" }), `${k}.${key}`), lbl);
     g.append(el("div", { class: "card" },
-      el("label", { class: "f", style: "margin-top:0" }, "Name"), field(el("input", { type: "text", placeholder: `Gruppenmitglied ${i}` }), `${k}.name`),
+      el("div", { class: "eyebrow", style: "margin-bottom:2px" }, "Rolle"), el("div", { class: "serif", style: "font-size:20px;margin-bottom:6px" }, ROLES[i - 1]),
+      el("label", { class: "f" }, "Name"), field(el("input", { type: "text", placeholder: `Wer übernimmt ${ROLES[i - 1]}?` }), `${k}.name`),
       el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Ausblick · Mehrwert …" }), `${k}.text`, 1000),
       el("div", { class: "checks" }, ck("Eingereicht", "submitted"), ck("In KTA", "inKta"), ck("In Präsentation", "inPres"))));
   }
@@ -474,6 +525,14 @@ function viewAppraisals(m) {
 
 function viewInfos(m) {
   m.append(...header("Rahmenbedingungen", "Vorgaben & Infos", "Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen."));
+  m.append(el("div", { class: "card", style: "margin-bottom:16px", html: `<h3>Fallstudie Scooty GmbH</h3>
+    <div class="info-grid" style="gap:24px"><div><b>Ziele der Geschäftsleitung</b><ul>
+    <li>Bessere Organisationsstruktur und Abläufe</li><li>Bessere Führungszahlen (BSC)</li><li>Rationalisierung der Administration</li>
+    <li>Optimierung Personalbestand</li><li>Bessere Lieferbereitschaft (Fahrzeuge, Ersatzteile)</li><li>Bessere Auskunft über Material, Lieferanten, Kundenfahrzeuge</li>
+    <li>Aussagefähige Kalkulation für Partner</li><li>Gezielte Werbung (Web, Events)</li><li>Effizienter IT-Einsatz mit erprobten Lösungen</li></ul></div>
+    <div><b>Einführungsprioritäten ERP</b><ol>
+    <li>FIBU inkl. Debitoren/Kreditoren</li><li>Auftragsabwicklung (Bestellung bis Auslieferung)</li><li>Marketing / CRM</li><li>Fertigungs- und Montageplanung (PPS)</li>
+    <li>Einkauf und Materialwirtschaft</li><li>Personaladministration und Lohn</li><li>CAD mit mehrstufiger Stückliste</li><li>Betriebsbuchhaltung (BAB), Voll-/Teilkosten</li></ol></div></div>` }));
   m.append(el("div", { class: "info-grid" },
     el("div", { class: "card", html: `<h3>Was wir abgeben</h3>
       <table class="tbl"><tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
