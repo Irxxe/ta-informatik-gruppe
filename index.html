@@ -61,7 +61,7 @@
 
   /* Dashboard */
   .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .kpi .big { font-family: Fraunces, Georgia, serif; font-size: 54px; line-height: 1; font-weight: 500; }
+  .kpi .big { font-family: Fraunces, Georgia, serif; font-size: 44px; line-height: 1; font-weight: 500; }
   .kpi .big small { font-size: 20px; color: var(--muted); font-family: Inter, sans-serif; }
   .card.dark .big small { color: var(--muted-dark); }
   .kpi .lbl { margin-top: 8px; font-size: 13px; color: var(--muted); }
@@ -70,6 +70,9 @@
   .timeline i { display: block; height: 100%; background: var(--gold); }
   .tl-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-dark); margin-top: 6px; }
   .ring { width: 92px; height: 92px; flex: none; }
+  .kpis .card { padding: 16px 18px; }
+  .kpis .card h3 { margin-bottom: 8px; }
+  .timeline { margin-top: 12px !important; }
   .ringrow { display: flex; align-items: center; gap: 16px; }
   .dash2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
   .stack { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--beige-2); margin: 4px 0 12px; }
@@ -170,6 +173,25 @@
   .person { display: flex; flex-direction: column; gap: 2px; }
   select.role { font-size: 12px; padding: 3px 6px; margin-top: 4px; border-radius: 7px; background: var(--paper); max-width: 160px; }
   @media (max-width: 900px) { .qcols { grid-template-columns: 1fr; } }
+  .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+  .actions-row .ppt.big { margin: 0; }
+  .meetc { background: var(--paper); border: 1px solid var(--beige-3); border-radius: 12px; padding: 12px 16px; }
+  .meetc-row { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+  .meetc-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--beige-2); color: var(--gold); display: grid; place-content: center; font-size: 20px; flex: none; }
+  .meetc-main { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meetc-main small { display: block; font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .meetc-rel, .meetc-place { color: var(--muted); }
+  .meetc-btn { font: inherit; font-size: 12px; background: none; border: 1px solid var(--beige-3); border-radius: 8px; padding: 6px 10px; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  .meetc-btn:hover { border-color: var(--gold); }
+  .meetc-join { font-size: 13px; font-weight: 600; color: var(--black); background: var(--gold); padding: 6px 10px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+  .meetc-form { border-top: 1px solid var(--beige-2); margin-top: 10px; }
+  .row3m { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .card-link { font-size: 12px; color: var(--gold); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .qlist li { font-size: 13px; }
+  .qtag { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; background: var(--beige-2); color: var(--muted); }
+  .qtag.dozent { background: var(--prog-soft); color: #7d6136; }
+  @media (max-width: 900px) { .actions-row, .row3m { grid-template-columns: 1fr; } }
   /* To-dos */
   .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
@@ -496,7 +518,7 @@ function renderNav() {
   nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen")));
   nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
   const oq = questions().filter(q => !q.done).length;
-  const qa = el("a", { href: "#dashboard", onclick: () => setTimeout(() => document.getElementById("fragen")?.scrollIntoView({ behavior: "smooth" }), 60) },
+  const qa = el("a", { href: "#fragen", class: location.hash === "#fragen" ? "active" : "" },
     el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), el("span", { class: "n", style: "width:auto" }, String(oq)));
   nav.insertBefore(qa, nav.children[1]);
 }
@@ -529,7 +551,7 @@ function viewDashboard(m) {
   m.append(el("div", { class: "company" },
     el("div", {}, el("span", { class: "eyebrow" }, "Unser Unternehmen"), el("div", { class: "cname serif" }, COMPANY.name), el("div", { class: "ctag" }, COMPANY.tagline)),
     ...COMPANY.facts.map(([k, v]) => el("div", { class: "cfact" }, el("b", {}, v), el("span", {}, k)))));
-  const big = pptButton(true); if (big) m.append(big);
+  m.append(el("div", { class: "actions-row" }, pptButton(true) || el("div"), meetingCompact()));
 
   m.append(el("div", { class: "kpis" },
     el("div", { class: "card dark kpi" },
@@ -586,19 +608,18 @@ function viewDashboard(m) {
     const rsel = MEMBERS.includes(p) ? field(el("select", { class: "role", title: "Rolle in der Fallstudie (optional)" },
       el("option", { value: "" }, "Rolle (optional)"), ...ROLES.map(r => el("option", { value: r }, r))), `role.${p}`) : null;
     people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p),
-      el("span", {}, cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema"), rsel)); });
+      el("span", {}, (cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema") + (MEMBERS.includes(p) ? (S(`p.${p}.submitted`) ? " · Würdigung ✓" : "") : "")), rsel)); });
 
   // Würdigungen
   const apr = el("div", { class: "apr-row" });
   members.forEach(mm => apr.append(el("a", { href: "#wuerdigungen", class: "apr" + (mm.sub ? " ok" : ""), style: "text-decoration:none" }, (mm.sub ? "✓ " : "○ ") + mm.name)));
 
-  m.append(el("div", { class: "dash3" }, meetingCard(), el("div", { class: "card", id: "fragen" }, el("h3", {}, "Offene Fragen"), questionsBlock())));
   m.append(el("div", { class: "dash2" },
     el("div", { class: "card" }, el("h3", {}, "Status der Themen"), stack, legend, tbl),
     el("div", { style: "display:flex;flex-direction:column;gap:16px" },
       el("div", { class: "card" }, el("h3", {}, "Nächste Termine"), ul),
-      el("div", { class: "card" }, el("h3", {}, "Wer macht was"), people),
-      el("div", { class: "card" }, el("h3", {}, "Kritische Würdigungen"), apr))));
+      questionsCompact(),
+      el("div", { class: "card" }, el("h3", {}, "Wer macht was"), people))));
 }
 
 function viewChapter(m, id) {
@@ -683,6 +704,43 @@ function meetingCard() {
     el("label", { class: "f" }, "Traktanden"), field(el("textarea", { placeholder: "1. …\n2. …", style: "min-height:110px" }), "meet.agenda", 900));
 }
 
+let MEET_OPEN = false;
+function meetingCompact() {
+  const d = S("meet.date"), t = S("meet.time"), place = (S("meet.place") || "").trim(), agenda = (S("meet.agenda") || "").trim();
+  const isLink = /^https?:\/\//i.test(place);
+  let when = "Noch kein Termin", rel = "";
+  if (d) { const n = daysUntil(d);
+    when = new Date(d + "T12:00:00").toLocaleDateString("de-CH", { weekday: "short", day: "numeric", month: "short" }) + (t ? `, ${t}` : "");
+    rel = n === 0 ? "heute" : n === 1 ? "morgen" : n > 1 ? `in ${n} T.` : "vorbei"; }
+  const box = el("div", { class: "meetc" + (MEET_OPEN ? " open" : "") },
+    el("div", { class: "meetc-row" },
+      el("span", { class: "meetc-ico" }, "◷"),
+      el("div", { class: "meetc-main" },
+        el("small", {}, "Nächstes Treffen"),
+        el("div", {}, el("b", {}, when), rel ? el("span", { class: "meetc-rel" }, " · " + rel) : null,
+          place && !isLink ? el("span", { class: "meetc-place" }, " · " + place) : null)),
+      isLink ? el("a", { class: "meetc-join", href: place, target: "_blank", rel: "noopener" }, "Beitreten ↗") : null,
+      el("button", { type: "button", class: "meetc-btn", onclick: () => { MEET_OPEN = !MEET_OPEN; const y = scrollY; render(); scrollTo(0, y); } }, MEET_OPEN ? "Schliessen" : (agenda ? "Traktanden / Bearbeiten" : "Bearbeiten"))));
+  if (MEET_OPEN) box.append(el("div", { class: "meetc-form" },
+    el("div", { class: "row3m" },
+      el("div", {}, el("label", { class: "f" }, "Datum"), field(el("input", { type: "date" }), "meet.date")),
+      el("div", {}, el("label", { class: "f" }, "Zeit"), field(el("input", { type: "time" }), "meet.time")),
+      el("div", {}, el("label", { class: "f" }, "Ort oder Link"), field(el("input", { type: "text", placeholder: "Bibliothek oder https://teams…" }), "meet.place"))),
+    el("label", { class: "f" }, "Traktanden"), field(el("textarea", { placeholder: "1. …\n2. …", style: "min-height:90px" }), "meet.agenda", 900)));
+  return box;
+}
+function questionsCompact() {
+  const open = questions().filter(q => !q.done);
+  const ul = el("ul", { class: "list qlist" });
+  if (!open.length) ul.append(el("li", { class: "empty" }, "Keine offenen Fragen."));
+  open.slice(0, 4).forEach(q => ul.append(el("li", {},
+    el("span", {}, el("span", { class: "qtag " + q.type }, q.type === "dozent" ? "Dozent" : "Gruppe"), " ", q.text),
+    el("span", { class: "muted" }, q.who || ""))));
+  return el("div", { class: "card" },
+    el("div", { class: "card-head" }, el("h3", {}, `Offene Fragen (${open.length})`), el("a", { href: "#fragen", class: "card-link" }, "Alle / neue Frage →")),
+    ul, open.length > 4 ? el("a", { href: "#fragen", class: "card-link", style: "display:block;margin-top:8px" }, `+ ${open.length - 4} weitere`) : null);
+}
+
 // ---- Offene Fragen ----
 const QTYPES = [["dozent", "An den Dozenten"], ["allg", "Allgemein / in der Gruppe"]];
 const DRAFT = { dozent: { who: "", text: "" }, allg: { who: "", text: "" } };
@@ -744,6 +802,7 @@ function questionItem(q) {
   return item;
 }
 function rerenderQ() {
+  if (route().view === "dashboard") { const y = scrollY; render(); scrollTo(0, y); return; }
   const box = document.querySelector("#fragen .qwrap"); if (box) box.replaceWith(questionsBlock());
   renderNav();
 }
@@ -781,6 +840,7 @@ function render() {
   else if (r.view === "todos") viewTodos(m);
   else if (r.view === "wuerdigungen") viewAppraisals(m);
   else if (r.view === "infos") viewInfos(m);
+  else if (r.view === "fragen") { m.append(...header("Gruppe", "Offene Fragen", "Fragen an den Dozenten und Dinge, die wir in der Gruppe klären müssen. Mit «✓ Geklärt» die Antwort festhalten.")); m.append(el("div", { class: "card", id: "fragen" }, questionsBlock())); }
   else viewDashboard(m);
   document.getElementById("side").classList.remove("open");
 }
