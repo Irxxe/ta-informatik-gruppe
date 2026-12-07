@@ -964,19 +964,14 @@ function kritBox(ks) {
     el("small", { class: "src" }, "Dazu immer: Kriterien 1 (Belege), 2 (Verständlichkeit), 8 (Präsentation). Ganzes Raster →"));
 }
 function viewRating(m) {
-  m.append(...header("Abgabe", "Bewertung", "Offizielles Raster aus der Aufgabenstellung (wörtlich übernommen): 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation. Rechts schätzen wir uns selbst ein."));
-  const tot = el("b"); const upd = () => { const v = RASTER.map(r => +S(`bew.k${r.k}`) || 0); tot.textContent = `${v.reduce((a, b) => a + b, 0)} / 27`; };
-  m.append(el("div", { class: "req-box" }, el("span", { class: "eyebrow" }, "Unsere Selbsteinschätzung"), tot));
+  m.append(...header("Abgabe", "Bewertung", "Offizielles Raster aus der Aufgabenstellung (wörtlich übernommen): 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation."));
   RASTER.forEach(r => {
-    const sel = el("select", { class: "blocksel" }); ["", "0", "1", "2", "3"].forEach(v => sel.append(el("option", { value: v }, v === "" ? "–" : v + " Punkte")));
-    const f = field(sel, `bew.k${r.k}`); f.addEventListener("change", () => setTimeout(upd, 0));
     m.append(el("div", { class: "card rate" },
-      el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q)), f),
+      el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q))),
       TIPPS[r.k] ? el("div", { class: "tipp" }, el("span", { class: "eyebrow" }, "Tipp für 3 Punkte"), el("ul", {}, ...TIPPS[r.k].map(x => el("li", {}, x)))) : null,
       el("table", { class: "tbl" }, ...[3, 2, 1, 0].map(p => el("tr", {}, el("td", { style: "width:70px" }, `${p} P.`), el("td", {}, r.l[p]))))));
   });
   m.append(el("div", { class: "card", html: `<h3>Ausserdem fliesst ein</h3><ul><li>Struktur, Stringenz und Begründung, Verknüpfung von Theorie und Praxis</li><li>Sprache und formale Sorgfalt (SIB-Leitfaden, v. a. Schriftgrösse)</li><li>Aktive Beteiligung aller Gruppenmitglieder</li><li>Präsentation: 15 Minuten einhalten, sicherer Technikeinsatz, adressatengerecht (VR)</li></ul><h3 style="margin-top:16px">Berechnung Leistungspunktzahl</h3><p>Max. Leistungspunktzahl ÷ max. Prüfungspunktzahl (27) × erreichte Prüfungspunktzahl = erreichte Leistungspunktzahl</p>` }));
-  setTimeout(upd, 0);
 }
 
 function viewChapter(m, id) {
