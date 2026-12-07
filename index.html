@@ -261,6 +261,16 @@
   .bar i { display: block; height: 100%; background: var(--black); transition: width .3s; }
 
   /* Appraisals */
+  .wue-tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; text-align: center; padding: 6px; }
+  .wue-tbl td { text-align: center; padding: 7px 6px; border-top: 1px solid var(--beige-2); }
+  .wue-tbl td:first-child, .wue-tbl th:first-child { text-align: left; }
+  .wue-tbl td.y { color: var(--ok); font-weight: 700; } .wue-tbl td.n { color: var(--beige-3); }
+  .wue-tbl a { color: inherit; text-decoration: none; font-weight: 600; }
+  .av { display: inline-grid; place-content: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 11px; font-family: Inter, system-ui, sans-serif; font-weight: 600; }
+  .wue .todo { padding: 9px 0; }
+  .wue .todo select.who { max-width: 120px; }
+  .tfilter input[type=date] { padding: 5px 8px; font-size: 13px; }
+  .tfilter .late { color: #a0563f; font-weight: 600; }
   .apr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
   .checks label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
@@ -512,12 +522,29 @@ const ARBEIT = {
     ["d", "Konkrete, umsetzbare Erkenntnisse für Scooty formulieren", "Bewertungskriterium 3: nutzbringende Umsetzung"],
     ["e", "Quellen prüfen: übernommene Grafiken und Aussagen sind zitiert", "Bewertungskriterium 1: Aussagen müssen belegt sein"]] },
 };
-const ARBEIT_WUERDIGUNG = { folien: "ca. 1 Folie pro Person · in beiden Dateien alle 5 Würdigungen", items: [
+const ARBEIT_WUERDIGUNG = { folien: "ca. 1 Folie pro Person · alle 5 Würdigungen in der KTA", items: [
   ["a", "Eigene Erkenntnisse und Erfahrungen zu den einzelnen Inhalten (nicht nur zur Gruppenarbeit)", "Vorlage Folie 34"],
   ["b", "Jede Aussage mit einem Modell aus dem Unterricht verknüpfen (z. B. 6 Elemente, ITIL, Risikomatrix, CIA)", "Theorie-Boxen auf den Kapitelseiten"],
   ["c", "Kurzer Ausblick (weiterführende Gedanken)", "Vorlage Folie 34"],
   ["d", "Betriebswirtschaftlicher Mehrwert der Arbeit für Scooty", "Vorlage Folie 34"],
   ["e", "Individuell geschrieben (jede Person selbst), alle Würdigungen im gemeinsamen Gesamtdokument", "Aufgabenstellung: individuell; dasselbe Gesamtdokument darf von allen hochgeladen werden"]] };
+
+// Persönliche Checkliste kritische Würdigung (jede Person für sich)
+const WUE_STEPS = [
+  { sec: "Inhalt" },
+  { id: "i1", text: "Eigene Erkenntnisse zu den Inhalten der Kapitel", hint: "Was habe ich gelernt? Nicht nur zur Zusammenarbeit in der Gruppe" },
+  { id: "i2", text: "Bezug zur Theorie: Modelle aus dem Unterricht beim Namen nennen", hint: "z. B. 6 Elemente der ICT-Strategie, ITIL, Risikomatrix, CIA · siehe Theorie-Boxen in den Kapiteln" },
+  { id: "i3", text: "Betriebswirtschaftlicher Mehrwert für die Scooty GmbH", hint: "Was bringt die ICT-Strategie dem Unternehmen konkret?" },
+  { id: "i4", text: "Kurzer Ausblick", hint: "Weiterführende Gedanken, was als Nächstes kommt" },
+  { id: "i5", text: "Quellen angegeben", hint: "Unterrichtsfolien, Literatur, Fallstudie" },
+  { id: "i6", text: "Formvorgaben eingehalten", hint: "ca. 1 Folie, SIB-Leitfaden (v. a. Schriftgrösse), Name auf der Folie" },
+  { sec: "Ablauf" },
+  { id: "s1", text: "Entwurf fertig" },
+  { id: "s2", text: "Gegengelesen", reviewer: true },
+  { id: "submitted", text: "Final an die Gruppe abgegeben", hint: "Text unten einfügen oder Link angeben", legacy: true },
+];
+const wueKey = (name, st) => st.legacy ? `p.${name}.${st.id}` : `p.${name}.c.${st.id}`;
+const WUE_ITEMS = WUE_STEPS.filter(x => x.id);
 
 // Bewertungsraster aus der offiziellen Aufgabenstellung (HFW-H26, 202610): 9 Kriterien à 0–3 Punkte
 const RASTER = [
@@ -555,10 +582,8 @@ const TODO_GROUPS = [
     { id: "r3", text: "Auftrag gelesen" },
   ]},
   { title: "Vorbereitung Upload", abgabe: true, items: [
-    { id: "t1", text: "Eigene kritische Würdigung geschrieben", hint: "Alle" },
-    { id: "t2", text: "Würdigungen aller Gruppenmitglieder gesammelt", hint: "Frist in der Gruppe abmachen" },
+    { id: "t2", text: "Alle 5 Würdigungen sind abgegeben", hint: "Stand siehe Seite «Kritische Würdigungen»" },
     { id: "t3", text: "Alle Würdigungen mit Namen an die KTA angehängt" },
-    { id: "t4", text: "Alle Würdigungen mit Namen an die Präsentation angehängt" },
     { id: "t5", text: "Gruppennummer auf den Folien eingesetzt", hint: "«Gruppe x» ersetzen" },
     { id: "t6", text: "Ausgeblendete und leere Vorlagenfolien gelöscht" },
     { id: "t7", text: "Beide Dateien als PDF exportiert und kontrolliert" },
@@ -566,7 +591,7 @@ const TODO_GROUPS = [
   ]},
   { title: "Upload StudyHub · bis 11.5.2027", abgabe: true, items: [
     { id: "u1", text: "KTA hochgeladen", hint: "Jede Person selbst" },
-    { id: "u2", text: "Präsentation hochgeladen", hint: "Jede Person selbst" },
+    { id: "u2", text: "Präsentation hochgeladen (falls verlangt)", hint: "Offen: Frage an den Dozenten, ob die Präsentation separat hochgeladen werden muss" },
     { id: "u3", text: "Upload geprüft", hint: "Jede Person selbst" },
   ]},
 ];
@@ -583,7 +608,6 @@ function allTasks() {
   const list = [];
   TODO_GROUPS.forEach(g => { if (g.perPerson) return; g.items.forEach(t => list.push({ done: `${t.id}.done`, who: `${t.id}.who`, by: `${t.id}.by`, text: t.text, hint: t.hint, where: g.title.split(" · ")[0], href: g.abgabe ? "#abgabe" : "#todos" })); });
   CHAPTERS.forEach(c => (ARBEIT[c.id]?.items || []).forEach(([k, text, hint]) => { const b = `${c.id}.chk.${k}`; list.push({ done: b, who: b + ".who", by: b + ".by", text, hint, where: `${c.num} ${c.title}`, href: "#k/" + c.id }); }));
-  ARBEIT_WUERDIGUNG.items.forEach(([k, text, hint]) => { const b = `wuerdigung.chk.${k}`; list.push({ done: b, who: b + ".who", by: b + ".by", text, hint, where: "Kritische Würdigung", href: "#wuerdigungen" }); });
   return list;
 }
 const taskFor = (t, n) => { const w = S(t.who) || ""; return w === n || w === "Alle"; };
@@ -956,18 +980,18 @@ function viewTodos(m) {
   m.append(peopleTasksCard());
   todoCols(m, false);
   const tl = allTasks(), ul = el("ul", { class: "list" });
-  [...CHAPTERS.filter(c => ARBEIT[c.id]).map(c => ["k/" + c.id, `${c.num} ${c.title}`, `${c.id}.chk.`]), ["wuerdigungen", "Kritische Würdigung", "wuerdigung.chk."]].forEach(([h, name, pre]) => {
+  [...CHAPTERS.filter(c => ARBEIT[c.id]).map(c => ["k/" + c.id, `${c.num} ${c.title}`, `${c.id}.chk.`])].forEach(([h, name, pre]) => {
     const ts = tl.filter(t => t.done.startsWith(pre)), d = ts.filter(t => S(t.done)).length, un = ts.filter(t => !S(t.who)).length;
     ul.append(el("li", {}, el("a", { href: "#" + h }, name), el("span", { class: "muted" }, `${d}/${ts.length} erledigt` + (un ? ` · ${un} ohne Person` : "")))); });
   m.append(el("div", { class: "card", style: "margin-top:16px" }, el("h3", {}, "Checklisten in den Kapiteln"), ul));
 }
 function viewAbgabe(m) {
   const d = daysUntil(DEADLINE);
-  m.append(...header("Abgabe", "Upload & finale PDFs", `Upload im StudyHub bis 11.5.2027 (noch ${d} Tage). Jede Person lädt KTA und Präsentation selbst hoch, mit den Würdigungen aller Gruppenmitglieder.`));
+  m.append(...header("Abgabe", "Upload & finale PDFs", `Upload im StudyHub bis 11.5.2027 (noch ${d} Tage). Jede Person lädt die KTA (Dokumentation) mit den Würdigungen aller Gruppenmitglieder selbst hoch. Alle dürfen dasselbe Gesamtdokument hochladen. Ob die Präsentation separat hochgeladen werden muss, ist noch eine offene Frage an den Dozenten.`));
   m.append(ablageCard());
   todoCols(m, true);
   m.append(el("a", { class: "card", href: "#wuerdigungen", style: "display:block;text-decoration:none;color:inherit;margin-top:16px" }, el("b", {}, "Kritische Würdigungen →"),
-    el("small", { style: "display:block;color:var(--muted)" }, `${MEMBERS.filter(n => S(`p.${n}.submitted`)).length} von ${MEMBERS.length} abgegeben. Alle fünf gehören in beide Dateien.`)));
+    el("small", { style: "display:block;color:var(--muted)" }, `${MEMBERS.filter(n => S(`p.${n}.submitted`)).length} von ${MEMBERS.length} abgegeben. Alle fünf gehören in die KTA.`)));
 }
 function todoCols(m, abg) {
   const cols = el("div", { class: "todo-cols" });
@@ -997,19 +1021,46 @@ function updateTodoBits() {
 }
 
 function viewAppraisals(m) {
-  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre eigene, persönliche Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
+  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre eigene Würdigung und hakt ihre Checkliste selbst ab. Am Schluss kommen alle fünf Würdigungen mit Namen in die KTA (Dokumentation). Alle dürfen dasselbe Gesamtdokument hochladen."));
   m.append(kritBox([9]));
-  m.append(arbeitCard("wuerdigung", ARBEIT_WUERDIGUNG));
+  // Frist + Übersicht
+  const due = S("wue.due"), dn = due ? daysUntil(due) : null;
+  const tbl = el("table", { class: "tbl wue-tbl" }, el("tr", {}, el("th", {}, ""), el("th", {}, "Inhalt"), el("th", {}, "Entwurf"), el("th", {}, "Gegengelesen"), el("th", {}, "Abgegeben"), el("th", {}, "In KTA")));
+  const mark = v => el("td", { class: v ? "y" : "n" }, v ? "✓" : "○");
+  MEMBERS.forEach(n => { const inh = WUE_ITEMS.filter(x => x.id.startsWith("i")), di = inh.filter(x => S(wueKey(n, x))).length;
+    tbl.append(el("tr", {}, el("td", {}, el("a", { href: "#w-" + n, onclick: e => { e.preventDefault(); document.getElementById("w-" + n)?.scrollIntoView({ behavior: "smooth" }); } }, el("span", { class: "av", style: `background:${MCOLOR[n]}` }, n.slice(0, 2)), " " + n)),
+      el("td", { class: di === inh.length ? "y" : "" }, `${di}/${inh.length}`), mark(S(`p.${n}.c.s1`)), mark(S(`p.${n}.c.s2`)), mark(S(`p.${n}.submitted`)), mark(S(`p.${n}.inKta`)))); });
+  m.append(el("div", { class: "card", style: "margin-bottom:16px" },
+    el("div", { class: "card-head" }, el("h3", {}, "Stand der Gruppe"),
+      el("label", { class: "tfilter" }, "Frist für die Abgabe an die Gruppe:", field(el("input", { type: "date" }), "wue.due"),
+        due ? el("span", { class: dn < 0 ? "late" : "" }, dn < 0 ? `${-dn} T. überfällig` : dn === 0 ? "heute" : `in ${dn} T.`) : null)),
+    tbl, el("p", { class: "src", style: "margin:10px 0 0" }, "«In KTA» hakt ab, wer die Dokumentation zusammenstellt.")));
+  // pro Person
   const g = el("div", { class: "apr-grid" });
   MEMBERS.forEach(name => {
     const k = `p.${name}`;
-    const ck = (lbl, key) => el("label", {}, field(el("input", { type: "checkbox" }), `${k}.${key}`), lbl);
-    g.append(el("div", { class: "card" },
-      el("div", { class: "serif", style: "font-size:22px;margin-bottom:2px" }, name),
-      el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Ausblick · Mehrwert …" }), `${k}.text`, 1000),
-      el("div", { class: "checks" }, ck("Eingereicht", "submitted"), ck("In KTA", "inKta"), ck("In Präsentation", "inPres"))));
+    const bar = el("i"), cnt = el("span", { class: "muted" });
+    const upd = () => { const d = WUE_ITEMS.filter(x => S(wueKey(name, x))).length; bar.style.width = `${d / WUE_ITEMS.length * 100}%`; cnt.textContent = `${d}/${WUE_ITEMS.length}`; };
+    const card = el("div", { class: "card wue", id: "w-" + name },
+      el("div", { class: "card-head" }, el("div", { class: "serif", style: "font-size:22px" }, el("span", { class: "av", style: `background:${MCOLOR[name]};vertical-align:middle;margin-right:8px` }, name.slice(0, 2)), name), cnt),
+      el("div", { class: "bar" }, bar));
+    WUE_STEPS.forEach(st => {
+      if (st.sec) { card.append(el("div", { class: "eyebrow", style: "margin:12px 0 0" }, st.sec)); return; }
+      const cb = field(el("input", { type: "checkbox" }), wueKey(name, st));
+      const row = el("label", { class: "todo" }, cb, el("div", { class: "t" }, el("span", {}, st.text), st.hint ? el("small", {}, st.hint) : null),
+        st.reviewer ? memberSelect(`${k}.reviewer`, "von wem?") : null);
+      const paint = () => row.classList.toggle("checked", cb.checked);
+      cb.addEventListener("change", () => { paint(); upd(); if (st.legacy) renderNav(); }); paint();
+      card.append(row);
+    });
+    card.append(el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Theorie-Bezug · Mehrwert · Ausblick …" }), `${k}.text`, 1000));
+    upd(); g.append(card);
   });
   m.append(g);
+  m.append(el("div", { class: "card", style: "margin-top:16px" }, el("h3", {}, "Zusammenstellen (einmal für die Gruppe)"),
+    el("p", { class: "src", style: "margin:0 0 6px" }, "Pro Person abhaken, sobald ihre Würdigung mit Namen in der KTA steht. In die Präsentation kommen die Würdigungen nicht."),
+    ...[["inKta", "In der KTA (Dokumentation)"]].map(([key, lbl]) => el("div", { class: "todo per" }, el("div", { class: "t" }, el("span", {}, lbl)),
+      el("div", { class: "pchecks" }, ...MEMBERS.map(n => el("label", { class: "pcheck" }, field(el("input", { type: "checkbox" }), `p.${n}.${key}`), n)))))));
 }
 
 // ---- Nächstes Treffen ----
@@ -1305,9 +1356,9 @@ function viewInfos(m) {
       <table class="tbl"><tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
       <tr><td>KTA (Dokumentation)</td><td>30–40 Folien</td><td>Gruppenarbeit, PowerPoint</td></tr>
       <tr><td>Präsentation</td><td>ca. 15 Folien, 15 Minuten</td><td>Auszug aus der KTA, nichts Neues</td></tr>
-      <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>individuell, alle im Gesamtdokument</td></tr></table>
+      <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>individuell, alle in der KTA (nicht in der Präsentation)</td></tr></table>
       <ul><li>Medium: PowerPoint (Vorlage oder eigene Folien nach Struktur)</li><li>Tabellen und Grafiken sind erwünscht</li>
-      <li>Upload: jede Person selbst, PPT oder PDF, bis 11.5.2027. Alle dürfen dasselbe Gesamtdokument mit allen Würdigungen hochladen.</li><li>Gestaltung nach SIB-Leitfaden (v. a. Schriftgrösse); das Inhaltsverzeichnis aus dem Unterricht ist verbindlich</li><li>Übernommene Grafiken und Beschreibungen zitieren</li></ul>` }),
+      <li>Upload: jede Person selbst, PPT oder PDF, bis 11.5.2027. Alle dürfen dasselbe Gesamtdokument mit allen Würdigungen hochladen.</li><li>Offen (Frage an den Dozenten): Muss die Präsentation separat hochgeladen werden? Die Vorlage sagt ja, die Aufgabenstellung nennt nur die Dokumentation.</li><li>Gestaltung nach SIB-Leitfaden (v. a. Schriftgrösse); das Inhaltsverzeichnis aus dem Unterricht ist verbindlich</li><li>Übernommene Grafiken und Beschreibungen zitieren</li></ul>` }),
     el("div", { class: "card", html: `<h3>Präsentationstag</h3>
       <ul><li>15 Min. Präsentation und 15 Min. Fragen, in Block 7</li><li>Zeit wird bewertet: 15 Minuten einhalten</li><li>Option: ein Thema schon in einem früheren Block präsentieren und Feedback holen</li><li>Alle präsentieren einen Teil, keine Stellvertretung</li><li>Max. 1 weiteres Medium neben den Folien</li></ul>
       <h3 style="margin-top:20px">Arbeitsweise</h3>
