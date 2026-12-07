@@ -813,7 +813,7 @@ function viewRating(m) {
       el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q)), f),
       el("table", { class: "tbl" }, ...[3, 2, 1, 0].map(p => el("tr", {}, el("td", { style: "width:70px" }, `${p} P.`), el("td", {}, r.l[p]))))));
   });
-  m.append(el("div", { class: "card", html: `<h3>Ausserdem fliesst ein</h3><ul><li>Struktur, Stringenz und Begründung, Verknüpfung von Theorie und Praxis</li><li>Sprache und formale Sorgfalt (SIB-Leitfaden, v. a. Schriftgrösse)</li><li>Aktive Beteiligung aller Gruppenmitglieder</li><li>Präsentation: 10 Minuten einhalten, sicherer Technikeinsatz, adressatengerecht (VR)</li></ul>` }));
+  m.append(el("div", { class: "card", html: `<h3>Ausserdem fliesst ein</h3><ul><li>Struktur, Stringenz und Begründung, Verknüpfung von Theorie und Praxis</li><li>Sprache und formale Sorgfalt (SIB-Leitfaden, v. a. Schriftgrösse)</li><li>Aktive Beteiligung aller Gruppenmitglieder</li><li>Präsentation: 15 Minuten einhalten, sicherer Technikeinsatz, adressatengerecht (VR)</li></ul>` }));
   setTimeout(upd, 0);
 }
 
@@ -1144,12 +1144,12 @@ function viewInfos(m) {
     el("div", { class: "card", html: `<h3>Was wir abgeben</h3>
       <table class="tbl"><tr><th>Was</th><th>Umfang</th><th>Hinweis</th></tr>
       <tr><td>KTA (Dokumentation)</td><td>30–40 Folien</td><td>Gruppenarbeit, PowerPoint</td></tr>
-      <tr><td>Präsentation</td><td>für 10 Minuten</td><td>Auszug aus der KTA, nichts Neues (Vorlage: ca. 15 Folien)</td></tr>
+      <tr><td>Präsentation</td><td>ca. 15 Folien, 15 Minuten</td><td>Auszug aus der KTA, nichts Neues</td></tr>
       <tr><td>Kritische Würdigung</td><td>je Person eine</td><td>individuell, alle im Gesamtdokument</td></tr></table>
       <ul><li>Medium: PowerPoint (Vorlage oder eigene Folien nach Struktur)</li><li>Tabellen und Grafiken sind erwünscht</li>
       <li>Upload: jede Person selbst, PPT oder PDF, bis 11.5.2027. Alle dürfen dasselbe Gesamtdokument mit allen Würdigungen hochladen.</li><li>Gestaltung nach SIB-Leitfaden (v. a. Schriftgrösse); das Inhaltsverzeichnis aus dem Unterricht ist verbindlich</li><li>Übernommene Grafiken und Beschreibungen zitieren</li></ul>` }),
     el("div", { class: "card", html: `<h3>Präsentationstag</h3>
-      <ul><li>10 Min. Präsentation und 10 Min. Fragen, in Block 7 (offizielle Aufgabenstellung; die Vorlage nannte noch 15 + 15)</li><li>Zeit wird bewertet: 10 Minuten einhalten</li><li>Option: ein Thema schon in einem früheren Block präsentieren und Feedback holen</li><li>Alle präsentieren einen Teil, keine Stellvertretung</li><li>Max. 1 weiteres Medium neben den Folien</li></ul>
+      <ul><li>15 Min. Präsentation und 15 Min. Fragen, in Block 7</li><li>Zeit wird bewertet: 15 Minuten einhalten</li><li>Option: ein Thema schon in einem früheren Block präsentieren und Feedback holen</li><li>Alle präsentieren einen Teil, keine Stellvertretung</li><li>Max. 1 weiteres Medium neben den Folien</li></ul>
       <h3 style="margin-top:20px">Arbeitsweise</h3>
       <ol><li>Eine Hauptdatei (KTA) führen.</li><li>Am Schluss eine Kopie als Präsentation speichern und kürzen.</li><li>Folien löschen statt ausblenden, sonst evtl. im PDF.</li></ol>` })));
 }
