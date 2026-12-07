@@ -928,14 +928,13 @@ function renderNav() {
   nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), cnt(ME ? `${myOpen} offen` : `${gtd}/${gt.length}`)));
   nav.append(link("fragen", el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), cnt(String(questions().filter(q => !q.done).length))));
   nav.append(link("notizen", el("span", { class: "ico" }, "✐"), el("span", { class: "t" }, "Unterrichtsnotizen"), cnt(String(notes().length))));
-  nav.append(el("a", { href: "#infos", class: ["infos", "fallstudie"].includes(location.hash.slice(1)) ? "active" : "" }, el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Fallstudie")));
+  nav.append(el("a", { href: "#infos", class: ["infos", "fallstudie", "bewertung"].includes(location.hash.slice(1)) ? "active" : "" }, el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
   nav.append(el("div", { class: "navlbl" }, "Themen"));
   for (const c of CHAPTERS) nav.append(link("k/" + c.id, el("span", { class: "n" }, c.num), el("span", { class: "t" }, c.title), el("span", { class: "dot " + cls(chStatus(c)) })));
   nav.append(link("wuerdigungen", el("span", { class: "n" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen"), cnt(`${MEMBERS.filter(n => S(`p.${n}.inKta`)).length}/${MEMBERS.length}`)));
   nav.append(el("div", { class: "navlbl" }, "Abgabe · 11.5.2027"));
   const at = groupsFor(true).flatMap(g => g.items), atd = at.filter(isDone).length;
   nav.append(link("abgabe", el("span", { class: "ico" }, "⇪"), el("span", { class: "t" }, "Upload & finale PDFs"), cnt(`${atd}/${at.length}`)));
-  nav.append(link("bewertung", el("span", { class: "ico" }, "★"), el("span", { class: "t" }, "Bewertungsraster"), cnt("/27")));
 }
 
 // ---- Views ----
@@ -1068,7 +1067,8 @@ function kritBox(ks) {
     el("small", { class: "src" }, "Dazu immer: Kriterien 1 (Belege), 2 (Verständlichkeit), 8 (Präsentation). Ganzes Raster →"));
 }
 function viewRating(m) {
-  m.append(...header("Abgabe", "Bewertungsraster", "Offizielles Raster aus der Aufgabenstellung (wörtlich übernommen): 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation."));
+  m.append(...header("Vorgaben & Infos", "Bewertungsraster", "Offizielles Raster aus der Aufgabenstellung (wörtlich übernommen): 9 Kriterien à 0–3 Punkte, total 27. Bewertet werden Dokumentation und Schlusspräsentation."));
+  m.append(infoTabs("bewertung"));
   RASTER.forEach(r => {
     m.append(el("div", { class: "card rate" },
       el("div", { class: "rate-head" }, el("div", {}, el("span", { class: "eyebrow" }, `Kriterium ${r.k} · Kapitel ${r.ch}`), el("h3", { style: "margin:2px 0 4px" }, r.title), el("div", { class: "src" }, r.q))),
@@ -1566,10 +1566,11 @@ function rerenderQ() {
 function infoTabs(active) {
   return el("div", { class: "tabs" },
     el("a", { href: "#infos", class: active === "infos" ? "on" : "" }, "Vorgaben & Abgabe"),
-    el("a", { href: "#fallstudie", class: active === "fallstudie" ? "on" : "" }, "Fallstudie Scooty GmbH"));
+    el("a", { href: "#fallstudie", class: active === "fallstudie" ? "on" : "" }, "Fallstudie Scooty GmbH"),
+    el("a", { href: "#bewertung", class: active === "bewertung" ? "on" : "" }, "Bewertungsraster"));
 }
 function viewFallstudie(m) {
-  m.append(...header("Unser Unternehmen", "Fallstudie Scooty GmbH", "Das Wichtigste aus der Fallstudie (SIB, Auftrag 0) auf einen Blick. Wir übernehmen das Unternehmen und führen eine integrierte ERP-Lösung inkl. CRM ein."));
+  m.append(...header("Vorgaben & Infos", "Fallstudie Scooty GmbH", "Das Wichtigste aus der Fallstudie (SIB, Auftrag 0) auf einen Blick. Wir übernehmen das Unternehmen und führen eine integrierte ERP-Lösung inkl. CRM ein."));
   m.append(infoTabs("fallstudie"));
   const kpi = (v, l) => el("div", { class: "fs-kpi" }, el("b", { class: "serif" }, v), el("span", {}, l));
   m.append(el("div", { class: "fs-kpis" }, kpi("30", "Mitarbeitende"), kpi("10'020", "Fahrzeuge pro Jahr"), kpi("7,05 Mio.", "CHF Umsatz"), kpi("90 / 10 %", "Inland / Ausland"), kpi("ISO 9001", "seit 2 Jahren zertifiziert")));
@@ -1624,7 +1625,7 @@ function viewFallstudie(m) {
   m.append(el("p", { class: "src", style: "margin-top:12px" }, "Quelle: SIB, Fallstudie Scooty GmbH (Auftrag 0, V1.0). Zahlen in der Doku mit dieser Quelle angeben."));
 }
 function viewInfos(m) {
-  m.append(...header("Rahmenbedingungen", "Vorgaben & Abgabe", "Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen."));
+  m.append(...header("Vorgaben & Infos", "Vorgaben & Abgabe", "Benotet werden die Präsentation und das Einhalten der Rahmenbedingungen."));
   m.append(infoTabs("infos"));
   m.append(el("div", { class: "info-grid" },
     el("div", { class: "card", html: `<h3>Was wir abgeben</h3>
