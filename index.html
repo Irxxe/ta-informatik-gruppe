@@ -102,7 +102,7 @@
 
   /* Forms */
   label.f { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; font-weight: 500; }
-  input[type=text], input[type=date], select, textarea, input[type=password] {
+  input[type=text], input[type=date], input[type=time], select, textarea, input[type=password] {
     width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: #fff;
     border: 1px solid var(--beige-3); border-radius: 10px; padding: 9px 11px;
   }
@@ -142,6 +142,34 @@
   .ppt.big { background: var(--black); color: var(--beige); padding: 16px 20px; margin-bottom: 16px; }
   .ppt.big b { font-size: 17px; } .ppt.big .ppt-arrow { color: var(--gold); font-size: 20px; }
   .ppt.big .ppt-ico { width: 40px; height: 40px; font-size: 18px; }
+  .dash3 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+  @media (max-width: 900px) { .dash3 { grid-template-columns: 1fr; } }
+  .meet .meet-when { font-size: 24px; line-height: 1.2; margin-bottom: 6px; }
+  .meet label.f { color: var(--beige-3); }
+  .meet input, .meet textarea { background: var(--black-2); color: var(--beige); border-color: var(--black-3); color-scheme: dark; }
+  .meet-link { display: inline-block; color: var(--gold); font-weight: 600; text-decoration: none; margin: 2px 0 4px; }
+  .row2m { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qtabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .qtabs button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--beige-3); background: #fff; cursor: pointer; }
+  .qtabs button.on { background: var(--black); color: var(--beige); border-color: var(--black); }
+  .qcols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .qhead { font-weight: 600; font-size: 14px; padding-bottom: 6px; border-bottom: 2px solid var(--gold); margin-bottom: 6px; }
+  .qitem { padding: 10px 0; border-bottom: 1px solid var(--beige-2); }
+  .qtext { font-size: 14px; white-space: pre-wrap; }
+  .qmeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .qitem.done .qtext { color: var(--muted); }
+  .qanswer { font-size: 13px; background: var(--ok-soft); border-radius: 8px; padding: 6px 9px; margin-top: 6px; }
+  .qactions { display: flex; gap: 6px; align-items: center; margin-top: 7px; }
+  .qactions input { flex: 1; padding: 6px 9px; font-size: 13px; }
+  .qactions .btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  .lnk { font: inherit; font-size: 12px; background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; padding: 0 4px; white-space: nowrap; }
+  .qadd { margin-top: 10px; }
+  .qinput { min-height: 60px !important; font-size: 13px !important; }
+  .qaddrow { display: flex; gap: 8px; margin-top: 6px; } .qaddrow .who { flex: 1; max-width: none; }
+  .qaddrow .btn { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+  .person { display: flex; flex-direction: column; gap: 2px; }
+  select.role { font-size: 12px; padding: 3px 6px; margin-top: 4px; border-radius: 7px; background: var(--paper); max-width: 160px; }
+  @media (max-width: 900px) { .qcols { grid-template-columns: 1fr; } }
   /* To-dos */
   .todo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--beige-2); }
@@ -467,6 +495,10 @@ function renderNav() {
   nav.append(link("todos", el("span", { class: "ico" }, "✓"), el("span", { class: "t" }, "To-dos"), el("span", { class: "n", style: "width:auto" }, `${td}/${ALL_TODOS.length}`)));
   nav.append(link("wuerdigungen", el("span", { class: "ico" }, "✎"), el("span", { class: "t" }, "Kritische Würdigungen")));
   nav.append(link("infos", el("span", { class: "ico" }, "i"), el("span", { class: "t" }, "Vorgaben & Infos")));
+  const oq = questions().filter(q => !q.done).length;
+  const qa = el("a", { href: "#dashboard", onclick: () => setTimeout(() => document.getElementById("fragen")?.scrollIntoView({ behavior: "smooth" }), 60) },
+    el("span", { class: "ico" }, "?"), el("span", { class: "t" }, "Offene Fragen"), el("span", { class: "n", style: "width:auto" }, String(oq)));
+  nav.insertBefore(qa, nav.children[1]);
 }
 
 // ---- Views ----
@@ -490,7 +522,7 @@ function viewDashboard(m) {
   CHAPTERS.forEach(c => counts[chStatus(c)]++);
   const score = (counts["Fertig"] + counts["Review"] * 0.75 + counts["In Arbeit"] * 0.4) / CHAPTERS.length;
   const td = ALL_TODOS.filter(t => S(`${t.id}.done`)).length;
-  const members = ROLES.map((role, i) => ({ role, name: S(`m${i + 1}.name`), sub: S(`m${i + 1}.submitted`) })).filter(m => m.name);
+  const members = MEMBERS.map(name => ({ name, sub: S(`p.${name}.submitted`) }));
   const subCount = members.filter(m => m.sub).length;
 
   m.append(...header("Übersicht · Fallstudie " + COMPANY.name, "Wo wir stehen", "Wir sind die IT-Leitung der Scooty GmbH: IT neu definieren, integrierte ERP-Lösung inkl. CRM, und dem Verwaltungsrat präsentieren."));
@@ -517,7 +549,7 @@ function viewDashboard(m) {
     el("div", { class: "card kpi" },
       el("h3", {}, "To-dos erledigt"),
       el("div", { class: "big" }, String(td), el("small", {}, ` / ${ALL_TODOS.length}`)),
-      el("div", { class: "lbl" }, members.length ? `Würdigungen eingereicht: ${subCount} / ${members.length}` : "Würdigungen: noch keine Namen"))));
+      el("div", { class: "lbl" }, `Würdigungen eingereicht: ${subCount} / ${members.length}`))));
 
   // Kapitelstatus
   const stack = el("div", { class: "stack" });
@@ -551,14 +583,16 @@ function viewDashboard(m) {
   const people = el("div", { class: "people" });
   const names = [...MEMBERS, ...Object.keys(byPerson).filter(p => !MEMBERS.includes(p))];
   names.forEach(p => { const cs = byPerson[p] || [], f = cs.filter(c => chStatus(c) === "Fertig").length;
-    const role = ROLES.find((r, i) => S(`m${i + 1}.name`) === p);
-    people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p + (role ? " · " + role : "")), cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema")); });
+    const rsel = MEMBERS.includes(p) ? field(el("select", { class: "role", title: "Rolle in der Fallstudie (optional)" },
+      el("option", { value: "" }, "Rolle (optional)"), ...ROLES.map(r => el("option", { value: r }, r))), `role.${p}`) : null;
+    people.append(el("div", { class: "person" + (cs.length ? "" : " idle") }, el("b", {}, p),
+      el("span", {}, cs.length ? `${cs.length} Thema${cs.length > 1 ? "en" : ""} · ${f} fertig` : "noch kein Thema"), rsel)); });
 
   // Würdigungen
   const apr = el("div", { class: "apr-row" });
-  if (!members.length) apr.append(el("div", { class: "empty" }, "Noch keine Namen eingetragen."));
-  members.forEach(mm => apr.append(el("span", { class: "apr" + (mm.sub ? " ok" : "") }, (mm.sub ? "✓ " : "○ ") + mm.name + " · " + mm.role)));
+  members.forEach(mm => apr.append(el("a", { href: "#wuerdigungen", class: "apr" + (mm.sub ? " ok" : ""), style: "text-decoration:none" }, (mm.sub ? "✓ " : "○ ") + mm.name)));
 
+  m.append(el("div", { class: "dash3" }, meetingCard(), el("div", { class: "card", id: "fragen" }, el("h3", {}, "Offene Fragen"), questionsBlock())));
   m.append(el("div", { class: "dash2" },
     el("div", { class: "card" }, el("h3", {}, "Status der Themen"), stack, legend, tbl),
     el("div", { style: "display:flex;flex-direction:column;gap:16px" },
@@ -618,18 +652,100 @@ function updateTodoBits() {
 }
 
 function viewAppraisals(m) {
-  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person übernimmt eine Rolle in der Scooty GmbH und schreibt eine eigene Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
+  m.append(...header("Abgabe", "Kritische Würdigungen", "Jede Person schreibt ihre eigene, persönliche Würdigung: eigene Erkenntnisse mit Bezug zur Theorie, kurzer Ausblick, betriebswirtschaftlicher Mehrwert. Der Dozent will die Würdigungen aller Gruppenmitglieder in beiden Dateien."));
   const g = el("div", { class: "apr-grid" });
-  for (let i = 1; i <= ROLES.length; i++) {
-    const k = `m${i}`;
+  MEMBERS.forEach(name => {
+    const k = `p.${name}`;
     const ck = (lbl, key) => el("label", {}, field(el("input", { type: "checkbox" }), `${k}.${key}`), lbl);
     g.append(el("div", { class: "card" },
-      el("div", { class: "eyebrow", style: "margin-bottom:2px" }, "Rolle"), el("div", { class: "serif", style: "font-size:20px;margin-bottom:6px" }, ROLES[i - 1]),
-      el("label", { class: "f" }, "Wer übernimmt diese Rolle?"), memberSelect(`${k}.name`, "– bitte wählen –"),
+      el("div", { class: "serif", style: "font-size:22px;margin-bottom:2px" }, name),
       el("label", { class: "f" }, "Würdigung (Text oder Link)"), field(el("textarea", { placeholder: "Erkenntnisse · Ausblick · Mehrwert …" }), `${k}.text`, 1000),
       el("div", { class: "checks" }, ck("Eingereicht", "submitted"), ck("In KTA", "inKta"), ck("In Präsentation", "inPres"))));
-  }
+  });
   m.append(g);
+}
+
+// ---- Nächstes Treffen ----
+function meetingCard() {
+  const d = S("meet.date"), t = S("meet.time");
+  let when = "Noch kein Termin eingetragen.";
+  if (d) { const n = daysUntil(d); when = new Date(d + "T12:00:00").toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" }) + (t ? `, ${t} Uhr` : "") + (n === 0 ? " · heute" : n === 1 ? " · morgen" : n > 1 ? ` · in ${n} Tagen` : " · vorbei"); }
+  const place = S("meet.place") || "";
+  const isLink = /^https?:\/\//i.test(place.trim());
+  return el("div", { class: "card dark meet" },
+    el("h3", {}, "Nächstes Treffen"),
+    el("div", { class: "meet-when serif" }, when),
+    isLink ? el("a", { class: "meet-link", href: place.trim(), target: "_blank", rel: "noopener" }, "Online-Meeting beitreten ↗") : null,
+    el("div", { class: "row2m" },
+      el("div", {}, el("label", { class: "f" }, "Datum"), field(el("input", { type: "date" }), "meet.date")),
+      el("div", {}, el("label", { class: "f" }, "Zeit"), field(el("input", { type: "time" }), "meet.time"))),
+    el("label", { class: "f" }, "Ort oder Link (Teams/Zoom)"), field(el("input", { type: "text", placeholder: "z.B. Bibliothek SIB oder https://teams…" }), "meet.place"),
+    el("label", { class: "f" }, "Traktanden"), field(el("textarea", { placeholder: "1. …\n2. …", style: "min-height:110px" }), "meet.agenda", 900));
+}
+
+// ---- Offene Fragen ----
+const QTYPES = [["dozent", "An den Dozenten"], ["allg", "Allgemein / in der Gruppe"]];
+const DRAFT = { dozent: { who: "", text: "" }, allg: { who: "", text: "" } };
+let QTAB = "offen";
+function questions() {
+  return Object.entries(STATE).filter(([k, v]) => k.startsWith("q.") && v && typeof v === "object" && v.text)
+    .map(([k, v]) => ({ key: k, ...v })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+function questionsBlock() {
+  const wrap = el("div", { class: "qwrap" });
+  const all = questions();
+  const open = all.filter(q => !q.done), done = all.filter(q => q.done);
+  wrap.append(el("div", { class: "qtabs" },
+    el("button", { type: "button", class: QTAB === "offen" ? "on" : "", onclick: () => { QTAB = "offen"; rerenderQ(); } }, `Offen (${open.length})`),
+    el("button", { type: "button", class: QTAB === "geklaert" ? "on" : "", onclick: () => { QTAB = "geklaert"; rerenderQ(); } }, `Geklärt (${done.length})`)));
+  const list = QTAB === "offen" ? open : done;
+  const cols = el("div", { class: "qcols" });
+  QTYPES.forEach(([type, label]) => {
+    const col = el("div", { class: "qcol" }, el("div", { class: "qhead" }, label));
+    const items = list.filter(q => q.type === type);
+    if (!items.length) col.append(el("div", { class: "empty", style: "font-size:13px;padding:6px 0" }, QTAB === "offen" ? "Keine offenen Fragen." : "Noch nichts geklärt."));
+    items.forEach(q => col.append(questionItem(q)));
+    if (QTAB === "offen") {
+      const who = el("select", { class: "who" }, el("option", { value: "" }, "Von wem?"), ...MEMBERS.map(n => el("option", { value: n }, n)));
+      who.value = DRAFT[type].who; who.addEventListener("change", () => DRAFT[type].who = who.value);
+      const txt = el("textarea", { class: "qinput", placeholder: type === "dozent" ? "Frage an den Dozenten …" : "Was müssen wir klären?" });
+      txt.value = DRAFT[type].text; txt.addEventListener("input", () => DRAFT[type].text = txt.value);
+      const add = () => {
+        const text = txt.value.trim(); if (!text) { txt.focus(); return; }
+        const id = "q." + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        setVal(id, { type, text, who: who.value || "", ts: Date.now(), done: false, answer: "" });
+        DRAFT[type] = { who: who.value, text: "" }; rerenderQ();
+      };
+      txt.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) add(); });
+      col.append(el("div", { class: "qadd" }, txt, el("div", { class: "qaddrow" }, who, el("button", { type: "button", class: "btn primary", onclick: add }, "+ Frage hinzufügen"))));
+    }
+    cols.append(col);
+  });
+  wrap.append(cols);
+  return wrap;
+}
+function questionItem(q) {
+  const update = patch => { setVal(q.key, { ...STATE[q.key], ...patch }); rerenderQ(); };
+  const date = q.ts ? new Date(q.ts).toLocaleDateString("de-CH", { day: "numeric", month: "short" }) : "";
+  const item = el("div", { class: "qitem" + (q.done ? " done" : "") },
+    el("div", { class: "qtext" }, q.text),
+    el("div", { class: "qmeta" }, [q.who, date].filter(Boolean).join(" · ")));
+  if (q.done) {
+    if (q.answer) item.append(el("div", { class: "qanswer" }, el("b", {}, "Antwort: "), q.answer));
+    item.append(el("div", { class: "qactions" },
+      el("button", { type: "button", class: "lnk", onclick: () => update({ done: false }) }, "Wieder öffnen")));
+  } else {
+    const ans = el("input", { type: "text", placeholder: "Antwort (optional) …" });
+    ans.value = q.answer || "";
+    item.append(el("div", { class: "qactions" }, ans,
+      el("button", { type: "button", class: "btn", onclick: () => update({ done: true, answer: ans.value.trim() }) }, "✓ Geklärt"),
+      el("button", { type: "button", class: "lnk", title: "Frage löschen", onclick: () => { if (confirm("Frage löschen?")) { setVal(q.key, null); rerenderQ(); } } }, "Löschen")));
+  }
+  return item;
+}
+function rerenderQ() {
+  const box = document.querySelector("#fragen .qwrap"); if (box) box.replaceWith(questionsBlock());
+  renderNav();
 }
 
 function viewInfos(m) {
@@ -672,7 +788,9 @@ function render() {
 function softRefresh() {
   // Felder aktualisieren, ohne zu stören, wer gerade tippt
   const r = route();
-  if (r.view === "dashboard") { const y = scrollY; render(); scrollTo(0, y); return; }
+  const ae = document.activeElement;
+  const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.closest("main");
+  if (r.view === "dashboard" && !typing) { const y = scrollY; render(); scrollTo(0, y); return; }
   renderNav();
   document.querySelectorAll("[data-key]").forEach(n => {
     if (n === document.activeElement || saveTimers[n.dataset.key]) return;
